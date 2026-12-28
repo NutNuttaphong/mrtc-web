@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Download, ExternalLink, Printer } from 'lucide-react';
+import { AlertTriangle, Award, Download, ExternalLink, Printer, RefreshCw } from 'lucide-react';
 import { apiDownloadFile, apiFetch } from '../api/client';
 import { CertificateRecord } from '../types';
 import { CertificateSheet } from '../components/CertificateSheet';
@@ -41,12 +41,12 @@ export const CertificatesPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-[#D4D9E0] dark:border-[#2E3D70] pb-5">
         <div>
-          <h1 className="text-2xl font-bold text-rtp-navy flex items-center gap-2">
-            <Award className="w-6 h-6 text-rtp-maroon" /> เอกสารรับรองการเข้าร่วมข่ายของฉัน
+          <h1 className="text-2xl font-bold text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+            <Award className="w-6 h-6 text-[#0083FF]" /> เอกสารรับรองการเข้าร่วมข่ายของฉัน
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3] mt-1">
             ตรวจสอบสถานะ ดาวน์โหลดไฟล์ PDF ทางการจากเซิร์ฟเวอร์ หรือพิมพ์ใบรับรองขนาด A4 พร้อม QR Code
           </p>
         </div>
@@ -55,14 +55,14 @@ export const CertificatesPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/verify?code=${encodeURIComponent(selected.certificateNo)}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] text-[#0B101E] dark:text-[#F1F4F9] text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/5 transition"
             >
               <ExternalLink className="w-4 h-4" /> หน้าตรวจสอบสาธารณะ
             </Link>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rtp-navy/30 bg-white text-rtp-navy text-xs sm:text-sm font-semibold hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] text-[#131D42] dark:text-[#F1F4F9] text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-white/5 transition"
             >
               <Printer className="w-4 h-4" /> พิมพ์หน้าเว็บ
             </button>
@@ -70,7 +70,7 @@ export const CertificatesPage: React.FC = () => {
               type="button"
               disabled={downloading}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rtp-maroon text-white text-xs sm:text-sm font-semibold hover:bg-rtp-maroonDark disabled:opacity-60 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-xs sm:text-sm font-semibold disabled:opacity-60 shadow-sm transition"
             >
               <Download className="w-4 h-4" />
               {downloading ? 'กำลังสร้างไฟล์ PDF...' : 'ดาวน์โหลด PDF ทางการ (Server)'}
@@ -121,6 +121,37 @@ export const CertificatesPage: React.FC = () => {
               ))}
             </div>
           )}
+
+          {selected &&
+            (selected.renewalStatus === 'EXPIRING_SOON' || selected.renewalStatus === 'EXPIRED') && (
+              <div
+                className={`no-print rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  selected.renewalStatus === 'EXPIRED'
+                    ? 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-800 dark:text-red-200'
+                    : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                  <div className="text-xs sm:text-sm">
+                    <div className="font-bold">
+                      {selected.renewalStatus === 'EXPIRED'
+                        ? 'เอกสารรับรองฉบับนี้หมดอายุแล้ว'
+                        : `เอกสารรับรองใกล้หมดอายุ (เหลืออีก ${selected.daysUntilExpiry} วัน)`}
+                    </div>
+                    <p className="opacity-90 mt-0.5">
+                      กรุณาเข้าทบทวนหลักสูตรและทำแบบทดสอบใหม่เพื่อต่ออายุสิทธิ์การเข้าร่วมข่ายวิทยุสื่อสาร
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  to={selected.course?.id ? `/courses/${selected.course.id}` : '/courses'}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-xs font-semibold shrink-0 transition"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> อบรมและสอบต่ออายุ
+                </Link>
+              </div>
+            )}
 
           {selected && <CertificateSheet certificate={selected} />}
         </div>

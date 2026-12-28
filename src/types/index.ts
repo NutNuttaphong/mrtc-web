@@ -8,6 +8,7 @@ export interface UserProfile {
   fullName: string;
   email: string;
   phone: string;
+  avatarUrl?: string | null;
   organization: string;
   agencyType: 'POLICE' | 'GOVERNMENT' | 'PRIVATE' | 'VOLUNTEER' | string;
   role: 'TRAINEE' | 'OFFICER' | 'ADMIN' | string;
@@ -111,6 +112,11 @@ export interface ExamStartResponse {
   resumed?: boolean;
   savedAnswers?: Record<string, number>;
   startedAt: string;
+  attemptPolicy?: {
+    dailyAttemptsUsed: number;
+    maxDailyAttempts: number;
+    cooldownMinutes: number;
+  };
   questions: Array<{
     index: number;
     id: string;
@@ -133,6 +139,8 @@ export interface CertificateRecord {
   issuedBy: string;
   issuedAt: string;
   expiresAt: string;
+  daysUntilExpiry?: number;
+  renewalStatus?: 'VALID' | 'EXPIRING_SOON' | 'EXPIRED' | 'REVOKED';
   verifyUrl?: string;
   course?: {
     id?: string;
@@ -152,6 +160,8 @@ export interface ExamSubmitResponse {
   passingScore: number;
   passed: boolean;
   submittedAt: string;
+  cooldownMinutes?: number;
+  nextRetryAt?: string | null;
   certificate: CertificateRecord | null;
   review: Array<{
     index: number;
@@ -163,6 +173,24 @@ export interface ExamSubmitResponse {
     isCorrect: boolean;
     explanation: string | null;
   }>;
+}
+
+export interface ExamAttemptHistoryItem {
+  id: string;
+  courseId: string;
+  totalQuestions: number;
+  correctCount: number;
+  scorePercent: number;
+  passed: boolean;
+  status: string;
+  startedAt: string;
+  submittedAt: string | null;
+  course?: {
+    id: string;
+    code: string;
+    title: string;
+    passingScore: number;
+  };
 }
 
 export interface PublicVerifyResponse {

@@ -63,22 +63,24 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-12">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-rtp-navy via-rtp-maroonDark to-rtp-maroon text-white">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,#E5C36A,transparent_55%)]" />
+      {/* Hero Banner matching mrtc.police.go.th Deep Navy Brand Grid */}
+      <section className="relative overflow-hidden mrtc-brand-grid text-white">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(0,131,255,0.22),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(115,27,47,0.35),transparent_55%)]" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-rtp-goldLight/40 text-rtp-goldLight text-xs font-medium">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#A6B2D3] text-xs font-medium backdrop-blur-sm">
+              <ShieldCheck className="w-4 h-4 text-[#66A3F0]" />
               สำนักงานตำรวจแห่งชาติ • กองตำรวจสื่อสาร
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
               ระบบอบรมและรับรองการใช้เครื่องวิทยุสื่อสาร
-              <span className="block text-rtp-goldLight text-xl sm:text-2xl font-semibold mt-2">
+              <span className="block text-[#66A3F0] text-lg sm:text-2xl font-semibold mt-2">
                 MRTC Synthesizer Online Certificate — Royal Thai Police
               </span>
             </h1>
-            <p className="text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed">
+            <div className="h-1 w-20 rounded-full mrtc-crimson-stripe" />
+            <p className="text-slate-200/90 text-sm sm:text-base max-w-2xl leading-relaxed">
               บริการอบรมออนไลน์ ทดสอบมาตรฐานความรู้ และออกเอกสารรับรองการเข้าร่วมข่ายวิทยุสื่อสาร
               แบบสังเคราะห์ความถี่ (Synthesizer ประเภท 2) รองรับการยืนยันตัวตนด้วย ThaiD และตรวจสอบใบรับรองผ่าน QR Code
             </p>
@@ -87,29 +89,29 @@ export const HomePage: React.FC = () => {
               {user ? (
                 <Link
                   to="/courses"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rtp-gold text-rtp-navy font-bold text-sm hover:bg-rtp-goldLight transition shadow-lg"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm transition shadow-lg shadow-[#0083FF]/25"
                 >
                   เข้าสู่หลักสูตรอบรม <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
                 <>
                   <Link
-                    to="/register"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-rtp-gold text-rtp-navy font-bold text-sm hover:bg-rtp-goldLight transition shadow-lg"
+                    to="/login"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm transition shadow-lg shadow-[#0083FF]/25"
                   >
-                    <UserPlus className="w-4 h-4" /> สมัครสมาชิกเข้ารับการอบรม
+                    เข้าสู่ระบบ / ThaiD <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
-                    to="/login"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 border border-white/30 text-white font-semibold text-sm hover:bg-white/20 transition"
+                    to="/register"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition"
                   >
-                    เข้าสู่ระบบ / ThaiD
+                    <UserPlus className="w-4 h-4" /> สมัครสมาชิกเข้ารับการอบรม
                   </Link>
                 </>
               )}
               <Link
                 to="/verify"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rtp-navy/70 border border-white/20 text-slate-100 font-medium text-sm hover:bg-rtp-navy transition"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 border border-white/20 text-slate-100 font-medium text-sm hover:bg-white/15 transition"
               >
                 <FileSearch className="w-4 h-4" /> ตรวจสอบใบรับรอง
               </Link>
@@ -118,45 +120,56 @@ export const HomePage: React.FC = () => {
 
           {/* Quick Certificate Verification Box */}
           <div className="lg:col-span-5">
-            <div className="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl border border-rtp-gold/40">
-              <div className="flex items-center gap-2 text-rtp-maroon font-bold text-base mb-1">
-                <FileSearch className="w-5 h-5" /> ตรวจสอบเอกสารรับรองด่วน
-              </div>
-              <p className="text-xs text-slate-500 mb-4">
-                กรอกหมายเลขใบรับรอง (เช่น <code className="bg-slate-100 px-1.5 py-0.5 rounded font-mono">MRTC-2569-100001</code>) เพื่อตรวจสอบสถานะการเข้าร่วมข่าย
-              </p>
-              <form onSubmit={handleQuickVerify} className="space-y-3">
-                <input
-                  type="text"
-                  value={quickCode}
-                  onChange={(e) => setQuickCode(e.target.value)}
-                  placeholder="กรอกเลขที่ใบรับรอง MRTC-XXXX-XXXXXX"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rtp-maroon"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-rtp-maroon text-white font-semibold text-sm hover:bg-rtp-maroonDark transition"
-                >
-                  ตรวจสอบสถานะใบรับรอง
-                </button>
-              </form>
-
-              {stats && (
-                <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-slate-50 rounded-xl p-2.5">
-                    <div className="text-lg font-bold text-rtp-navy">{stats.totalUsers}</div>
-                    <div className="text-[11px] text-slate-500">สมาชิกในระบบ</div>
-                  </div>
-                  <div className="bg-slate-50 rounded-xl p-2.5">
-                    <div className="text-lg font-bold text-rtp-maroon">{stats.totalCertificates}</div>
-                    <div className="text-[11px] text-slate-500">ใบรับรองที่ออก</div>
-                  </div>
-                  <div className="bg-slate-50 rounded-xl p-2.5">
-                    <div className="text-lg font-bold text-emerald-700">{stats.totalCourses}</div>
-                    <div className="text-[11px] text-slate-500">หลักสูตรเปิดสอน</div>
-                  </div>
+            <div className="bg-white dark:bg-[#162049] text-[#0B101E] dark:text-[#F1F4F9] rounded-2xl overflow-hidden shadow-2xl border border-[#D4D9E0]/60 dark:border-[#2E3D70]">
+              <div className="h-1 w-full mrtc-crimson-stripe" />
+              <div className="p-6">
+                <div className="flex items-center gap-2 text-[#131D42] dark:text-[#F1F4F9] font-bold text-base mb-1">
+                  <FileSearch className="w-5 h-5 text-[#0083FF]" /> ตรวจสอบเอกสารรับรองด่วน
                 </div>
-              )}
+                <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mb-4">
+                  กรอกหมายเลขใบรับรอง (เช่น{' '}
+                  <code className="bg-slate-100 dark:bg-[#101736] px-1.5 py-0.5 rounded font-mono text-[#214B9E] dark:text-[#66A3F0]">
+                    MRTC-2569-100001
+                  </code>
+                  ) เพื่อตรวจสอบสถานะการเข้าร่วมข่าย
+                </p>
+                <form onSubmit={handleQuickVerify} className="space-y-3">
+                  <input
+                    type="text"
+                    value={quickCode}
+                    onChange={(e) => setQuickCode(e.target.value)}
+                    placeholder="กรอกเลขที่ใบรับรอง MRTC-XXXX-XXXXXX"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-sm text-[#0B101E] dark:text-[#F1F4F9] placeholder:text-[#5B6475]/60 dark:placeholder:text-[#A6B2D3]/60 focus:outline-none focus:ring-2 focus:ring-[#0083FF]/30 focus:border-[#0083FF]"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-2.5 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm transition shadow-sm"
+                  >
+                    ตรวจสอบสถานะใบรับรอง
+                  </button>
+                </form>
+
+                {stats && (
+                  <div className="mt-5 pt-4 border-t border-[#D4D9E0]/70 dark:border-[#2E3D70] grid grid-cols-3 gap-2 text-center">
+                    <div className="bg-[#F5F7F9] dark:bg-[#101736] rounded-xl p-2.5 border border-transparent dark:border-[#2E3D70]/60">
+                      <div className="text-lg font-bold text-[#131D42] dark:text-[#F1F4F9]">
+                        {stats.totalUsers}
+                      </div>
+                      <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3]">สมาชิกในระบบ</div>
+                    </div>
+                    <div className="bg-[#F5F7F9] dark:bg-[#101736] rounded-xl p-2.5 border border-transparent dark:border-[#2E3D70]/60">
+                      <div className="text-lg font-bold text-[#0083FF]">{stats.totalCertificates}</div>
+                      <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3]">ใบรับรองที่ออก</div>
+                    </div>
+                    <div className="bg-[#F5F7F9] dark:bg-[#101736] rounded-xl p-2.5 border border-transparent dark:border-[#2E3D70]/60">
+                      <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {stats.totalCourses}
+                      </div>
+                      <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3]">หลักสูตรเปิดสอน</div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -165,8 +178,10 @@ export const HomePage: React.FC = () => {
       {/* 4-Step Process */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-8">
-          <h2 className="text-2xl font-bold text-rtp-navy">ขั้นตอนการขอรับใบรับรอง MRTC ออนไลน์</h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <h2 className="text-2xl font-bold text-[#131D42] dark:text-[#F1F4F9]">
+            ขั้นตอนการขอรับใบรับรอง MRTC ออนไลน์
+          </h2>
+          <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3] mt-1">
             ดำเนินการครบจบในระบบเดียว ตั้งแต่ลงทะเบียนจนถึงพิมพ์เอกสารรับรองการเข้าร่วมข่าย
           </p>
         </div>
@@ -174,13 +189,15 @@ export const HomePage: React.FC = () => {
           {steps.map((s) => (
             <div
               key={s.num}
-              className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition"
+              className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-6 shadow-sm hover:shadow-md hover:border-[#0083FF]/50 transition"
             >
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-rtp-maroon/10 text-rtp-maroon font-bold text-sm mb-4">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0] font-bold text-sm mb-4">
                 {s.num}
               </div>
-              <h3 className="font-bold text-slate-900 text-base mb-1.5">{s.title}</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">{s.desc}</p>
+              <h3 className="font-bold text-[#0B101E] dark:text-[#F1F4F9] text-base mb-1.5">
+                {s.title}
+              </h3>
+              <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3] leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -190,36 +207,36 @@ export const HomePage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-rtp-navy flex items-center gap-2">
-              <Megaphone className="w-5 h-5 text-rtp-maroon" /> ข่าวสารและประกาศสำคัญ
+            <h2 className="text-xl font-bold text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+              <Megaphone className="w-5 h-5 text-[#731B2F] dark:text-[#B03553]" /> ข่าวสารและประกาศสำคัญ
             </h2>
           </div>
 
           <div className="space-y-3">
             {loadingAnnouncements ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+              <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-6 text-sm text-[#5B6475] dark:text-[#A6B2D3]">
                 กำลังโหลดข่าวสารและประกาศ...
               </div>
             ) : announcements.length === 0 ? (
-              <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
+              <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-6 text-sm text-[#5B6475] dark:text-[#A6B2D3]">
                 ยังไม่มีข่าวสารและประกาศในขณะนี้
               </div>
             ) : (
               announcements.map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-rtp-maroon/40 transition"
+                  className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-5 shadow-sm hover:border-[#0083FF]/50 transition"
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     {item.isPinned && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rtp-maroon text-white">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#731B2F] text-white">
                         ปักหมุด
                       </span>
                     )}
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0]">
                       {item.category}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-[#5B6475] dark:text-[#A6B2D3]">
                       {new Date(item.publishedAt).toLocaleDateString('th-TH', {
                         year: 'numeric',
                         month: 'short',
@@ -227,9 +244,13 @@ export const HomePage: React.FC = () => {
                       })}
                     </span>
                   </div>
-                  <h3 className="font-bold text-slate-900 text-base">{item.title}</h3>
-                  <p className="text-sm text-slate-600 mt-1">{item.summary}</p>
-                  <p className="text-xs text-slate-500 mt-2 leading-relaxed">{item.content}</p>
+                  <h3 className="font-bold text-[#0B101E] dark:text-[#F1F4F9] text-base">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3] mt-1">{item.summary}</p>
+                  <p className="text-xs text-[#5B6475]/90 dark:text-[#A6B2D3]/80 mt-2 leading-relaxed">
+                    {item.content}
+                  </p>
                 </article>
               ))
             )}
@@ -237,20 +258,22 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-4 space-y-4">
-          <h2 className="text-xl font-bold text-rtp-navy flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-rtp-maroon" /> เมนูลัดสำหรับผู้ใช้งาน
+          <h2 className="text-xl font-bold text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-[#0083FF]" /> เมนูลัดสำหรับผู้ใช้งาน
           </h2>
           <div className="space-y-3">
             <Link
               to="/courses"
-              className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200 hover:border-rtp-maroon transition shadow-sm"
+              className="flex items-start gap-3 p-4 rounded-2xl bg-white dark:bg-[#162049] border border-[#D4D9E0] dark:border-[#2E3D70] hover:border-[#0083FF] transition shadow-sm"
             >
-              <div className="p-2.5 rounded-xl bg-red-50 text-rtp-maroon">
+              <div className="p-2.5 rounded-xl bg-[#731B2F]/10 dark:bg-[#B03553]/20 text-[#731B2F] dark:text-[#F1C4CE]">
                 <Radio className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-semibold text-sm text-slate-900">หลักสูตร Synthesizer ออนไลน์</div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="font-semibold text-sm text-[#0B101E] dark:text-[#F1F4F9]">
+                  หลักสูตร Synthesizer ออนไลน์
+                </div>
+                <div className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
                   เข้าเรียนบทเรียนและทำแบบทดสอบเพื่อรับเอกสารรับรอง
                 </div>
               </div>
@@ -258,14 +281,16 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/knowledge"
-              className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200 hover:border-rtp-maroon transition shadow-sm"
+              className="flex items-start gap-3 p-4 rounded-2xl bg-white dark:bg-[#162049] border border-[#D4D9E0] dark:border-[#2E3D70] hover:border-[#0083FF] transition shadow-sm"
             >
-              <div className="p-2.5 rounded-xl bg-blue-50 text-rtp-navy">
+              <div className="p-2.5 rounded-xl bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0]">
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-semibold text-sm text-slate-900">คลังความรู้ & คู่มือการใช้งาน</div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="font-semibold text-sm text-[#0B101E] dark:text-[#F1F4F9]">
+                  คลังความรู้ & คู่มือการใช้งาน
+                </div>
+                <div className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
                   ตารางรหัส ว., กฎหมาย กสทช. และคำถามที่พบบ่อย (FAQ)
                 </div>
               </div>
@@ -273,22 +298,24 @@ export const HomePage: React.FC = () => {
 
             <Link
               to="/certificates"
-              className="flex items-start gap-3 p-4 rounded-2xl bg-white border border-slate-200 hover:border-rtp-maroon transition shadow-sm"
+              className="flex items-start gap-3 p-4 rounded-2xl bg-white dark:bg-[#162049] border border-[#D4D9E0] dark:border-[#2E3D70] hover:border-[#0083FF] transition shadow-sm"
             >
-              <div className="p-2.5 rounded-xl bg-amber-50 text-amber-700">
+              <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
                 <Award className="w-5 h-5" />
               </div>
               <div>
-                <div className="font-semibold text-sm text-slate-900">ดาวน์โหลด / พิมพ์ใบรับรอง</div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="font-semibold text-sm text-[#0B101E] dark:text-[#F1F4F9]">
+                  ดาวน์โหลด / พิมพ์ใบรับรอง
+                </div>
+                <div className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
                   พิมพ์เอกสารรับรองขนาด A4 พร้อม QR Code ตรวจสอบได้ทันที
                 </div>
               </div>
             </Link>
 
             {import.meta.env.DEV && (
-              <div className="p-4 rounded-2xl bg-rtp-navy text-white space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-rtp-goldLight">
+              <div className="p-4 rounded-2xl mrtc-brand-grid border border-[#2E3D70] text-white space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#66A3F0]">
                   <Users className="w-4 h-4" /> บัญชีทดสอบระบบ (Demo Sandbox)
                 </div>
                 <div className="text-xs text-slate-200 space-y-1 font-mono">

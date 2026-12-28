@@ -173,20 +173,28 @@ export const ExamPage: React.FC = () => {
           )}
 
           {!result.passed && (
-            <div className="pt-2 flex justify-center gap-3">
-              <button
-                type="button"
-                onClick={startNewAttempt}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold"
-              >
-                <RotateCcw className="w-4 h-4" /> ทำแบบทดสอบใหม่อีกครั้ง
-              </button>
-              <Link
-                to={`/courses/${courseId}`}
-                className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium"
-              >
-                กลับทบทวนวิดีโอบทเรียน
-              </Link>
+            <div className="pt-2 space-y-3">
+              {result.cooldownMinutes && result.cooldownMinutes > 0 && (
+                <div className="max-w-lg mx-auto px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 text-xs text-amber-800 dark:text-amber-200">
+                  ตามมาตรฐานความเที่ยงธรรมการสอบ กรุณาทบทวนบทเรียนอย่างน้อย{' '}
+                  <strong>{result.cooldownMinutes} นาที</strong> ก่อนเข้าทำแบบทดสอบรอบถัดไป
+                </div>
+              )}
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={startNewAttempt}
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold transition"
+                >
+                  <RotateCcw className="w-4 h-4" /> ทำแบบทดสอบใหม่อีกครั้ง
+                </button>
+                <Link
+                  to={`/courses/${courseId}`}
+                  className="px-5 py-2.5 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] text-[#0B101E] dark:text-[#F1F4F9] text-sm font-medium"
+                >
+                  กลับทบทวนวิดีโอบทเรียน
+                </Link>
+              </div>
             </div>
           )}
         </div>
@@ -307,12 +315,17 @@ export const ExamPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       {/* Top Exam Header Bar */}
-      <div className="sticky top-16 z-30 bg-rtp-navy text-white rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div className="sticky top-16 z-30 mrtc-brand-grid border border-[#2E3D70] text-white rounded-2xl p-4 shadow-lg flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs text-rtp-goldLight font-medium">
-            แบบทดสอบปรนัย 4 ตัวเลือก (ก. ข. ค. ง.) — MRTC CBT
+          <div className="text-xs text-[#66A3F0] font-medium flex flex-wrap items-center gap-2">
+            <span>แบบทดสอบปรนัย 4 ตัวเลือก (ก. ข. ค. ง.) — MRTC CBT</span>
+            {exam?.attemptPolicy && (
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-200 text-[10px]">
+                รอบที่ {exam.attemptPolicy.dailyAttemptsUsed}/{exam.attemptPolicy.maxDailyAttempts} วันนี้ • สลับตัวเลือกอัตโนมัติ
+              </span>
+            )}
           </div>
-          <div className="font-bold text-sm sm:text-base">{exam?.courseTitle}</div>
+          <div className="font-bold text-sm sm:text-base mt-0.5">{exam?.courseTitle}</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button

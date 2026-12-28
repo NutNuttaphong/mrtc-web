@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, ChevronLeft, ChevronRight, ShieldCheck, Smartphone, UserCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Smartphone,
+  UserCheck,
+} from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { AuthResponse } from '../types';
 
 const STEP_LABELS = [
-  '1. เลือกวิธีสมัคร',
-  '2. ยอมรับ PDPA',
+  '1. เลือกวิธี',
+  '2. PDPA',
   '3. ข้อมูลส่วนตัว',
-  '4. ตั้งรหัสผ่าน',
+  '4. รหัสผ่าน',
   '5. ยืนยัน OTP',
   '6. สำเร็จ',
 ];
@@ -23,6 +33,9 @@ function isValidThaiCitizenId(id: string): boolean {
   return (11 - (sum % 11)) % 10 === Number(id[12]);
 }
 
+const inputCls =
+  'w-full h-10 px-3 rounded-md border border-[#D4D9E0] dark:border-[#35477F] bg-transparent dark:bg-[#101736]/40 text-sm text-[#0B101E] dark:text-[#F1F4F9] placeholder:text-[#5B6475]/70 dark:placeholder:text-[#A6B2D3]/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0083FF] focus:border-[#0083FF] transition';
+
 export const RegisterPage: React.FC = () => {
   const { setSession } = useAuth();
   const navigate = useNavigate();
@@ -31,6 +44,7 @@ export const RegisterPage: React.FC = () => {
   const [authMethod, setAuthMethod] = useState<'STANDARD' | 'THAID'>('STANDARD');
   const [thaiDSubjectId, setThaiDSubjectId] = useState<string | undefined>(undefined);
   const [pdpaAccepted, setPdpaAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     citizenId: '',
@@ -187,419 +201,464 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        {/* Header */}
-        <div className="bg-rtp-navy text-white px-6 py-5">
-          <h1 className="text-xl font-bold">สมัครสมาชิกเข้ารับการอบรมและทดสอบ (MRTC)</h1>
-          <p className="text-xs text-slate-300 mt-1">
-            ขั้นตอนการลงทะเบียนมาตรฐาน 6 ขั้นตอนตามแนวทางกองตำรวจสื่อสาร สำนักงานตำรวจแห่งชาติ
-          </p>
+    <div className="w-full max-w-2xl rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] shadow-auth dark:shadow-authDark overflow-hidden">
+      <div className="h-1 w-full mrtc-crimson-stripe" />
 
-          {/* Progress Stepper */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-5">
-            {STEP_LABELS.map((label, idx) => {
-              const sNum = idx + 1;
-              const active = step === sNum;
-              const done = step > sNum;
-              return (
-                <div
-                  key={label}
-                  className={`text-center px-2 py-1.5 rounded-lg text-[11px] font-medium border ${
-                    active
-                      ? 'bg-rtp-gold text-rtp-navy border-rtp-goldLight font-bold'
-                      : done
-                        ? 'bg-emerald-600/30 text-emerald-200 border-emerald-400/40'
-                        : 'bg-white/5 text-slate-400 border-white/10'
-                  }`}
-                >
-                  {label}
-                </div>
-              );
-            })}
-          </div>
+      <div className="px-5 py-6 sm:p-8 space-y-6">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#0B101E] dark:text-[#F1F4F9]">
+            ลงทะเบียนผู้เข้าอบรม MRTC
+          </h2>
+          <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3]">
+            ขั้นตอนการสมัครสมาชิกมาตรฐาน 6 ขั้นตอน (PDPA • MOD 11 • OTP)
+          </p>
         </div>
 
-        <div className="p-6 sm:p-8 space-y-6">
-          {error && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-              {error}
-            </div>
-          )}
-
-          {/* STEP 1: Method */}
-          {step === 1 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">ขั้นตอนที่ 1: เลือกวิธีการลงทะเบียน</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthMethod('STANDARD');
-                    setThaiDSubjectId(undefined);
-                    setStep(2);
-                  }}
-                  className="text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-rtp-maroon hover:bg-red-50/30 transition space-y-2"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-rtp-maroon/10 text-rtp-maroon flex items-center justify-center">
-                    <UserCheck className="w-5 h-5" />
-                  </div>
-                  <div className="font-bold text-slate-900">ลงทะเบียนแบบมาตรฐาน</div>
-                  <p className="text-xs text-slate-600">
-                    กรอกเลขบัตรประชาชน 13 หลัก ข้อมูลส่วนตัว ตั้งรหัสผ่าน และยืนยันตัวตนด้วย OTP
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleLoadThaiD(`THAID-CUSTOM-${Date.now().toString().slice(-8)}`)}
-                  className="text-left p-5 rounded-2xl border-2 border-rtp-navy/30 bg-slate-50 hover:border-rtp-navy transition space-y-2"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-rtp-navy text-rtp-goldLight flex items-center justify-center">
-                    <Smartphone className="w-5 h-5" />
-                  </div>
-                  <div className="font-bold text-rtp-navy">ลงทะเบียนด้วยแอปพลิเคชัน ThaiD</div>
-                  <p className="text-xs text-slate-600">
-                    ดึงข้อมูลยืนยันตัวตนอัตโนมัติผ่าน ThaiD Sandbox Adapter (จำลองการเชื่อม DOPA)
-                  </p>
-                </button>
+        {/* 6-Step Progress Bar */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          {STEP_LABELS.map((label, idx) => {
+            const sNum = idx + 1;
+            const active = step === sNum;
+            const done = step > sNum;
+            return (
+              <div
+                key={label}
+                className={`text-center px-2 py-1.5 rounded-lg text-[11px] font-medium border transition ${
+                  active
+                    ? 'bg-[#0083FF] text-white border-[#0083FF] font-semibold shadow-sm'
+                    : done
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700/50'
+                      : 'bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3] border-[#D4D9E0] dark:border-[#2E3D70]'
+                }`}
+              >
+                {label}
               </div>
+            );
+          })}
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-xs text-[#DF3023] dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        {/* STEP 1: Method */}
+        {step === 1 && (
+          <div className="space-y-4">
+            <h3 className="text-base font-semibold text-[#0B101E] dark:text-[#F1F4F9]">
+              ขั้นตอนที่ 1: เลือกวิธีการลงทะเบียน
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMethod('STANDARD');
+                  setThaiDSubjectId(undefined);
+                  setStep(2);
+                }}
+                className="text-left p-5 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] hover:border-[#0083FF] bg-[#F5F7F9]/60 dark:bg-[#101736]/60 transition space-y-2"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#0083FF]/10 text-[#0083FF] flex items-center justify-center">
+                  <UserCheck className="w-5 h-5" />
+                </div>
+                <div className="font-semibold text-[#0B101E] dark:text-white">ลงทะเบียนแบบมาตรฐาน</div>
+                <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3]">
+                  กรอกเลขบัตรประชาชน 13 หลัก ข้อมูลส่วนตัว ตั้งรหัสผ่าน และยืนยันตัวตนด้วย OTP
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleLoadThaiD(`THAID-CUSTOM-${Date.now().toString().slice(-8)}`)}
+                className="text-left p-5 rounded-xl border border-slate-300 dark:border-white/70 bg-white hover:bg-[#EEF4FF] text-[#1E3A8A] transition space-y-2 shadow-sm"
+              >
+                <div className="w-10 h-10 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div className="font-semibold">ลงทะเบียนด้วยแอปพลิเคชัน ThaiD</div>
+                <p className="text-xs text-[#1E3A8A]/80">
+                  ดึงข้อมูลยืนยันตัวตนอัตโนมัติผ่าน ThaiD Sandbox Adapter (จำลองการเชื่อม DOPA)
+                </p>
+              </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* STEP 2: PDPA */}
-          {step === 2 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-rtp-maroon" />
-                ขั้นตอนที่ 2: นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
-              </h2>
-              <div className="h-48 overflow-y-auto p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
-                <p className="font-semibold text-slate-900">
-                  ประกาศความเป็นส่วนตัว (Privacy Notice) — ระบบ MRTC กองตำรวจสื่อสาร สำนักงานตำรวจแห่งชาติ
-                </p>
-                <p>
-                  1. วัตถุประสงค์การเก็บรวบรวมข้อมูล: เพื่อยืนยันตัวตนผู้เข้ารับการอบรม บันทึกผลการสอบวัดความรู้
-                  และออกเอกสารรับรองการเข้าร่วมข่ายวิทยุสื่อสารแบบสังเคราะห์ความถี่ตามระเบียบสำนักงานตำรวจแห่งชาติและ กสทช.
-                </p>
-                <p>
-                  2. ข้อมูลที่จัดเก็บ: เลขประจำตัวประชาชน ชื่อ-นามสกุล สังกัด/หน่วยงาน หมายเลขโทรศัพท์ อีเมล
-                  และประวัติการอบรม/ทดสอบ โดยในการตรวจสอบใบรับรองสาธารณะ ระบบจะปกปิดเลขประจำตัวประชาชนบางส่วน (Masking)
-                </p>
-                <p>
-                  3. การรักษาความมั่นคงปลอดภัย: ข้อมูลรหัสผ่านจะถูกเข้ารหัสทางเดียว (Bcrypt Hash) และบันทึกประวัติการเข้าถึง (Audit Log)
-                </p>
-              </div>
+        {/* STEP 2: PDPA */}
+        {step === 2 && (
+          <div className="space-y-4">
+            <h3 className="text-base font-semibold text-[#0B101E] dark:text-[#F1F4F9] flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#0083FF]" />
+              ขั้นตอนที่ 2: นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
+            </h3>
+            <div className="h-44 overflow-y-auto p-4 rounded-xl bg-[#F5F7F9] dark:bg-[#101736] border border-[#D4D9E0] dark:border-[#2E3D70] text-xs text-[#5B6475] dark:text-[#A6B2D3] leading-relaxed space-y-2">
+              <p className="font-semibold text-[#0B101E] dark:text-white">
+                ประกาศความเป็นส่วนตัว (Privacy Notice) — ระบบ MRTC กองตำรวจสื่อสาร สำนักงานตำรวจแห่งชาติ
+              </p>
+              <p>
+                1. วัตถุประสงค์การเก็บรวบรวมข้อมูล: เพื่อยืนยันตัวตนผู้เข้ารับการอบรม บันทึกผลการสอบวัดความรู้
+                และออกเอกสารรับรองการเข้าร่วมข่ายวิทยุสื่อสารแบบสังเคราะห์ความถี่ตามระเบียบสำนักงานตำรวจแห่งชาติและ กสทช.
+              </p>
+              <p>
+                2. ข้อมูลที่จัดเก็บ: เลขประจำตัวประชาชน ชื่อ-นามสกุล สังกัด/หน่วยงาน หมายเลขโทรศัพท์ อีเมล
+                และประวัติการอบรม/ทดสอบ โดยในการตรวจสอบใบรับรองสาธารณะ ระบบจะปกปิดเลขประจำตัวประชาชนบางส่วน (Masking)
+              </p>
+              <p>
+                3. การรักษาความมั่นคงปลอดภัย: ข้อมูลรหัสผ่านจะถูกเข้ารหัสทางเดียว (Bcrypt Hash) และบันทึกประวัติการเข้าถึง (Audit Log)
+              </p>
+            </div>
 
-              <label className="flex items-start gap-2.5 text-sm text-slate-800 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-sm text-[#0B101E] dark:text-[#F1F4F9] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={pdpaAccepted}
+                onChange={(e) => setPdpaAccepted(e.target.checked)}
+                className="mt-1 w-4 h-4 accent-[#0083FF]"
+              />
+              <span>
+                ข้าพเจ้ายอมรับเงื่อนไขและนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) ของระบบ MRTC สำนักงานตำรวจแห่งชาติ
+              </span>
+            </label>
+
+            <div className="flex justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-md border border-[#D4D9E0] dark:border-[#35477F] text-sm text-[#5B6475] dark:text-[#A6B2D3]"
+              >
+                <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
+              </button>
+              <button
+                type="button"
+                disabled={!pdpaAccepted}
+                onClick={() => setStep(3)}
+                className="inline-flex items-center gap-1 px-5 py-2.5 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold disabled:opacity-40"
+              >
+                ถัดไป <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: Profile */}
+        {step === 3 && (
+          <div className="space-y-4">
+            <h3 className="text-base font-semibold text-[#0B101E] dark:text-[#F1F4F9]">
+              ขั้นตอนที่ 3: กรอกข้อมูลผู้สมัคร
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium mb-1">
+                  เลขประจำตัวประชาชน 13 หลัก <span className="text-[#DF3023]">*</span>
+                </label>
                 <input
-                  type="checkbox"
-                  checked={pdpaAccepted}
-                  onChange={(e) => setPdpaAccepted(e.target.checked)}
-                  className="mt-1 w-4 h-4 accent-rtp-maroon"
+                  type="text"
+                  maxLength={13}
+                  value={form.citizenId}
+                  onChange={(e) => setForm({ ...form, citizenId: e.target.value.replace(/\D/g, '') })}
+                  placeholder="1100501234567"
+                  className={inputCls}
                 />
-                <span>
-                  ข้าพเจ้ายอมรับเงื่อนไขและนโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA) ของระบบ MRTC สำนักงานตำรวจแห่งชาติ
-                </span>
-              </label>
+              </div>
 
-              <div className="flex justify-between pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700"
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  คำนำหน้า / ยศ <span className="text-[#DF3023]">*</span>
+                </label>
+                <select
+                  value={form.prefix}
+                  onChange={(e) => setForm({ ...form, prefix: e.target.value })}
+                  className={`${inputCls} bg-white dark:bg-[#101736]`}
                 >
-                  <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
-                </button>
-                <button
-                  type="button"
-                  disabled={!pdpaAccepted}
-                  onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1 px-5 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold disabled:opacity-40"
+                  {['นาย', 'นาง', 'นางสาว', 'ส.ต.ต.', 'ส.ต.ท.', 'ส.ต.อ.', 'ด.ต.', 'ร.ต.ต.', 'ร.ต.ท.', 'ร.ต.อ.', 'พ.ต.ต.', 'พ.ต.ท.', 'พ.ต.อ.'].map(
+                    (p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  ประเภทหน่วยงาน <span className="text-[#DF3023]">*</span>
+                </label>
+                <select
+                  value={form.agencyType}
+                  onChange={(e) => setForm({ ...form, agencyType: e.target.value })}
+                  className={`${inputCls} bg-white dark:bg-[#101736]`}
                 >
-                  ถัดไป <ChevronRight className="w-4 h-4" />
-                </button>
+                  <option value="POLICE">ข้าราชการตำรวจ (ตร.)</option>
+                  <option value="GOVERNMENT">หน่วยงานราชการอื่น</option>
+                  <option value="VOLUNTEER">อาสาสมัคร / มูลนิธิร่วมข่าย</option>
+                  <option value="PRIVATE">บุคคลทั่วไป / เอกชน</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  ชื่อจริง <span className="text-[#DF3023]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.firstName}
+                  onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  นามสกุล <span className="text-[#DF3023]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.lastName}
+                  onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  อีเมล <span className="text-[#DF3023]">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="name@example.com"
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  เบอร์โทรศัพท์มือถือ (รับ OTP) <span className="text-[#DF3023]">*</span>
+                </label>
+                <input
+                  type="tel"
+                  maxLength={10}
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
+                  placeholder="0812345678"
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium mb-1">สังกัด / หน่วยงาน</label>
+                <input
+                  type="text"
+                  value={form.organization}
+                  onChange={(e) => setForm({ ...form, organization: e.target.value })}
+                  placeholder="เช่น สถานีตำรวจนครบาลปทุมวัน หรือ มูลนิธิร่วมกตัญญู"
+                  className={inputCls}
+                />
               </div>
             </div>
-          )}
 
-          {/* STEP 3: Profile */}
-          {step === 3 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">ขั้นตอนที่ 3: กรอกข้อมูลผู้สมัคร</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    เลขประจำตัวประชาชน 13 หลัก *
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={13}
-                    value={form.citizenId}
-                    onChange={(e) => setForm({ ...form, citizenId: e.target.value.replace(/\D/g, '') })}
-                    placeholder="1100501234567"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">คำนำหน้า / ยศ *</label>
-                  <select
-                    value={form.prefix}
-                    onChange={(e) => setForm({ ...form, prefix: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  >
-                    {['นาย', 'นาง', 'นางสาว', 'ส.ต.ต.', 'ส.ต.ท.', 'ส.ต.อ.', 'ด.ต.', 'ร.ต.ต.', 'ร.ต.ท.', 'ร.ต.อ.', 'พ.ต.ต.', 'พ.ต.ท.', 'พ.ต.อ.'].map(
-                      (p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ),
-                    )}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">ประเภทหน่วยงาน *</label>
-                  <select
-                    value={form.agencyType}
-                    onChange={(e) => setForm({ ...form, agencyType: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
-                  >
-                    <option value="POLICE">ข้าราชการตำรวจ (ตร.)</option>
-                    <option value="GOVERNMENT">หน่วยงานราชการอื่น</option>
-                    <option value="VOLUNTEER">อาสาสมัคร / มูลนิธิร่วมข่าย</option>
-                    <option value="PRIVATE">บุคคลทั่วไป / เอกชน</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">ชื่อจริง *</label>
-                  <input
-                    type="text"
-                    value={form.firstName}
-                    onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">นามสกุล *</label>
-                  <input
-                    type="text"
-                    value={form.lastName}
-                    onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">อีเมล *</label>
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="name@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    เบอร์โทรศัพท์มือถือ (รับ OTP) *
-                  </label>
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '') })}
-                    placeholder="0812345678"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">สังกัด / หน่วยงาน</label>
-                  <input
-                    type="text"
-                    value={form.organization}
-                    onChange={(e) => setForm({ ...form, organization: e.target.value })}
-                    placeholder="เช่น สถานีตำรวจนครบาลปทุมวัน หรือ มูลนิธิร่วมกตัญญู"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-between pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700"
-                >
-                  <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
-                </button>
-                <button
-                  type="button"
-                  onClick={goNextFromProfile}
-                  className="inline-flex items-center gap-1 px-5 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold"
-                >
-                  ถัดไป <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+            <div className="flex justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-md border border-[#D4D9E0] dark:border-[#35477F] text-sm text-[#5B6475] dark:text-[#A6B2D3]"
+              >
+                <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
+              </button>
+              <button
+                type="button"
+                onClick={goNextFromProfile}
+                className="inline-flex items-center gap-1 px-5 py-2.5 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold"
+              >
+                ถัดไป <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* STEP 4: Password */}
-          {step === 4 && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">ขั้นตอนที่ 4: ตั้งชื่อผู้ใช้งานและรหัสผ่าน</h2>
-              <div className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้งาน (Username) *</label>
+        {/* STEP 4: Password */}
+        {step === 4 && (
+          <div className="space-y-4">
+            <h3 className="text-base font-semibold text-[#0B101E] dark:text-[#F1F4F9]">
+              ขั้นตอนที่ 4: ตั้งชื่อผู้ใช้งานและรหัสผ่าน
+            </h3>
+            <div className="space-y-3.5 max-w-md">
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  ชื่อผู้ใช้งาน (Username) <span className="text-[#DF3023]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  placeholder="อย่างน้อย 4 ตัวอักษร"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  รหัสผ่าน <span className="text-[#DF3023]">*</span>
+                </label>
+                <div className="relative">
                   <input
-                    type="text"
-                    value={form.username}
-                    onChange={(e) => setForm({ ...form, username: e.target.value })}
-                    placeholder="อย่างน้อย 4 ตัวอักษร"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน *</label>
-                  <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="อย่างน้อย 8 ตัวอักษร"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
+                    className={`${inputCls} pr-10`}
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่าน *</label>
-                  <input
-                    type="password"
-                    value={form.confirmPassword}
-                    onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-between pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700"
-                >
-                  <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
-                </button>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={goNextFromPassword}
-                  className="inline-flex items-center gap-1 px-5 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold"
-                >
-                  ขอรหัส OTP และดำเนินการต่อ <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STEP 5: OTP Verification */}
-          {step === 5 && (
-            <form onSubmit={handleSubmitRegister} className="space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">ขั้นตอนที่ 5: ยืนยันรหัส OTP</h2>
-              <p className="text-sm text-slate-600">
-                ระบบได้ส่งรหัส OTP 6 หลักไปยังหมายเลข <strong>{form.phone}</strong>{' '}
-                {otpRef && <span className="text-xs text-slate-500">(Ref: {otpRef})</span>}
-              </p>
-
-              {devOtpCode && (
-                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
-                  <strong>[DEV SANDBOX OTP]</strong> รหัส OTP จำลองสำหรับทดสอบคือ:{' '}
                   <button
                     type="button"
-                    onClick={() => setForm({ ...form, otpCode: devOtpCode })}
-                    className="font-mono font-bold text-sm underline text-rtp-maroon ml-1"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5B6475] dark:text-[#A6B2D3]"
                   >
-                    {devOtpCode}
-                  </button>{' '}
-                  (คลิกเพื่อกรอกอัตโนมัติ)
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
-              )}
-
-              <div className="max-w-xs space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">รหัส OTP 6 หลัก</label>
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  ยืนยันรหัสผ่าน <span className="text-[#DF3023]">*</span>
+                </label>
                 <input
-                  type="text"
-                  maxLength={6}
-                  required
-                  value={form.otpCode}
-                  onChange={(e) => setForm({ ...form, otpCode: e.target.value.replace(/\D/g, '') })}
-                  placeholder="000000"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-[0.4em]"
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.confirmPassword}
+                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                  className={inputCls}
                 />
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleRequestOtp}
-                  className="text-xs text-rtp-maroon hover:underline"
-                >
-                  ส่งรหัส OTP อีกครั้ง
-                </button>
-              </div>
-
-              <div className="flex justify-between pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(4)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-300 text-sm text-slate-700"
-                >
-                  <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading || form.otpCode.length !== 6}
-                  className="px-6 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold disabled:opacity-50"
-                >
-                  {loading ? 'กำลังบันทึก...' : 'ยืนยันและสมัครสมาชิก'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* STEP 6: Success */}
-          {step === 6 && (
-            <div className="text-center py-6 space-y-4">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 text-emerald-600">
-                <CheckCircle2 className="w-9 h-9" />
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">สมัครสมาชิกสำเร็จเรียบร้อย!</h2>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                บัญชีของคุณพร้อมใช้งานและเข้าสู่ระบบเรียบร้อยแล้ว สามารถเริ่มเรียนหลักสูตรวิทยุสื่อสารสังเคราะห์ความถี่ได้ทันที
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/courses')}
-                  className="px-6 py-3 rounded-xl bg-rtp-maroon text-white font-semibold text-sm hover:bg-rtp-maroonDark transition"
-                >
-                  ไปยังหลักสูตรอบรมออนไลน์
-                </button>
               </div>
             </div>
-          )}
 
-          {step < 6 && (
-            <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
+            <div className="flex justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-md border border-[#D4D9E0] dark:border-[#35477F] text-sm text-[#5B6475] dark:text-[#A6B2D3]"
+              >
+                <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={goNextFromPassword}
+                className="inline-flex items-center gap-1 px-5 py-2.5 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {loading ? 'กำลังส่ง OTP...' : 'ขอรหัส OTP และดำเนินการต่อ'}{' '}
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 5: OTP Verification */}
+        {step === 5 && (
+          <form onSubmit={handleSubmitRegister} className="space-y-4">
+            <h3 className="text-base font-semibold text-[#0B101E] dark:text-[#F1F4F9]">
+              ขั้นตอนที่ 5: ยืนยันรหัส OTP
+            </h3>
+            <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3]">
+              ระบบได้ส่งรหัส OTP 6 หลักไปยังหมายเลข <strong className="text-[#0B101E] dark:text-white">{form.phone}</strong>{' '}
+              {otpRef && <span className="text-xs">(Ref: {otpRef})</span>}
+            </p>
+
+            {devOtpCode && (
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-xs text-amber-900 dark:text-amber-200">
+                <strong>[DEV SANDBOX OTP]</strong> รหัส OTP จำลอง:{' '}
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, otpCode: devOtpCode })}
+                  className="font-mono font-bold text-sm underline text-[#0083FF] ml-1"
+                >
+                  {devOtpCode}
+                </button>{' '}
+                (คลิกเพื่อกรอกอัตโนมัติ)
+              </div>
+            )}
+
+            <div className="max-w-xs space-y-2">
+              <label className="block text-xs font-medium">รหัส OTP 6 หลัก</label>
+              <input
+                type="text"
+                maxLength={6}
+                required
+                value={form.otpCode}
+                onChange={(e) => setForm({ ...form, otpCode: e.target.value.replace(/\D/g, '') })}
+                placeholder="000000"
+                className="w-full h-12 px-4 rounded-md border border-[#D4D9E0] dark:border-[#35477F] bg-transparent text-center text-xl font-mono tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-[#0083FF]"
+              />
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleRequestOtp}
+                className="text-xs font-medium text-[#0083FF] hover:underline"
+              >
+                ส่งรหัส OTP อีกครั้ง
+              </button>
+            </div>
+
+            <div className="flex justify-between pt-2">
+              <button
+                type="button"
+                onClick={() => setStep(4)}
+                className="inline-flex items-center gap-1 px-4 py-2 rounded-md border border-[#D4D9E0] dark:border-[#35477F] text-sm text-[#5B6475] dark:text-[#A6B2D3]"
+              >
+                <ChevronLeft className="w-4 h-4" /> ย้อนกลับ
+              </button>
+              <button
+                type="submit"
+                disabled={loading || form.otpCode.length !== 6}
+                className="px-6 py-2.5 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold disabled:opacity-50"
+              >
+                {loading ? 'กำลังบันทึก...' : 'ยืนยันและสมัครสมาชิก'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* STEP 6: Success */}
+        {step === 6 && (
+          <div className="text-center py-6 space-y-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-9 h-9" />
+            </div>
+            <h3 className="text-2xl font-semibold text-[#0B101E] dark:text-white">
+              สมัครสมาชิกสำเร็จเรียบร้อย!
+            </h3>
+            <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3] max-w-md mx-auto">
+              บัญชีของคุณพร้อมใช้งานและเข้าสู่ระบบเรียบร้อยแล้ว สามารถเริ่มเรียนหลักสูตรวิทยุสื่อสารสังเคราะห์ความถี่ได้ทันที
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => navigate('/courses')}
+                className="px-6 py-2.5 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm transition"
+              >
+                ไปยังหลักสูตรอบรมออนไลน์
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step < 6 && (
+          <div className="pt-4 border-t border-[#D4D9E0] dark:border-[#2E3D70] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6475] dark:text-[#A6B2D3]">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1 hover:text-[#0083FF] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> กลับหน้าแรก
+            </Link>
+            <span>
               มีบัญชีอยู่แล้ว?{' '}
-              <Link to="/login" className="text-rtp-maroon font-semibold hover:underline">
-                เข้าสู่ระบบที่นี่
+              <Link to="/login" className="text-[#0083FF] font-semibold hover:underline">
+                เข้าสู่ระบบ
               </Link>
-            </div>
-          )}
-        </div>
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );

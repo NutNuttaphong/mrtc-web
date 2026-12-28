@@ -21,22 +21,22 @@ export const CoursesPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#D4D9E0] dark:border-[#2E3D70] pb-6">
         <div>
-          <div className="text-xs font-semibold text-rtp-maroon uppercase tracking-wider">
+          <div className="text-xs font-semibold text-[#731B2F] dark:text-[#66A3F0] uppercase tracking-wider">
             MRTC Online E-Learning
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-rtp-navy mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#131D42] dark:text-[#F1F4F9] mt-1">
             หลักสูตรอบรมและรับรองการใช้เครื่องวิทยุสื่อสาร
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3] mt-1">
             ศึกษาบทเรียนให้ครบ 100% เพื่อปลดล็อกสิทธิ์ทำแบบทดสอบวัดความรู้และรับใบรับรองการเข้าร่วมข่าย
           </p>
         </div>
         {!user && (
           <Link
             to="/login"
-            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-rtp-maroon text-white text-sm font-semibold hover:bg-rtp-maroonDark transition shrink-0"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold transition shrink-0 shadow-sm"
           >
             เข้าสู่ระบบเพื่อบันทึกความคืบหน้า
           </Link>
@@ -133,10 +133,10 @@ export const CoursesPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div className="px-6 py-4 bg-[#F5F7F9] dark:bg-[#101736]/80 border-t border-[#D4D9E0]/70 dark:border-[#2E3D70] flex flex-wrap items-center justify-between gap-2">
                   <Link
                     to={`/courses/${course.id}`}
-                    className="px-4 py-2 rounded-xl bg-rtp-navy text-white text-sm font-semibold hover:bg-rtp-navyLight transition"
+                    className="px-4 py-2 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-sm font-semibold transition shadow-sm"
                   >
                     เข้าสู่บทเรียน
                   </Link>

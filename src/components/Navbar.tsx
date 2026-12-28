@@ -15,131 +15,148 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PoliceEmblem } from './PoliceEmblem';
+import { ThemeToggleButton } from './ThemeToggleButton';
+import { UserAvatar } from './UserAvatar';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setMobileOpen(false);
     navigate('/');
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+    `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
       isActive
-        ? 'bg-rtp-maroon text-white shadow-sm'
-        : 'text-slate-700 hover:bg-slate-100 hover:text-rtp-maroon'
+        ? 'bg-[#214B9E]/10 text-[#214B9E] dark:bg-[#66A3F0]/15 dark:text-[#66A3F0] font-semibold'
+        : 'text-[#5B6475] dark:text-[#A6B2D3] hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[#0B101E] dark:hover:text-[#F1F4F9]'
     }`;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      {/* Top Official Banner */}
-      <div className="bg-rtp-navy text-slate-200 text-xs py-1.5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5">
-            <Radio className="w-3.5 h-3.5 text-rtp-goldLight" />
-            กองตำรวจสื่อสาร สำนักงานตำรวจแห่งชาติ | Royal Thai Police • Communications Bureau
-          </span>
-          <span className="text-rtp-goldLight font-medium">
-            MRTC Synthesizer Online Certification Portal
-          </span>
-        </div>
-      </div>
+    <header className="no-print sticky top-0 z-40 border-b border-[#D4D9E0] dark:border-[#2E3D70] bg-white/95 dark:bg-[#162049]/95 backdrop-blur transition-colors">
+      {/* Official 3px Royal Thai Police Crimson Accent Stripe */}
+      <div className="h-[3px] w-full mrtc-crimson-stripe" />
 
       {/* Main Nav */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3 shrink-0">
-            <PoliceEmblem className="w-10 h-10" />
-            <div className="leading-tight">
-              <div className="text-base font-bold text-rtp-maroon tracking-tight">
-                MRTC <span className="text-rtp-navy font-semibold">RTP</span>
+        <div className="flex h-16 items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <div className="w-9 h-9 rounded-xl bg-[#131D42] p-1 flex items-center justify-center shadow-sm ring-1 ring-[#731B2F]/30 shrink-0">
+              <PoliceEmblem className="w-7 h-7" />
+            </div>
+            <div className="leading-tight whitespace-nowrap">
+              <div className="text-base font-bold text-[#131D42] dark:text-[#F1F4F9] tracking-tight flex items-center gap-1.5">
+                <span>MRTC</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#731B2F]/10 text-[#731B2F] dark:bg-[#B03553]/25 dark:text-[#F1C4CE]">
+                  RTP
+                </span>
               </div>
-              <div className="text-[11px] text-slate-500 hidden sm:block">
-                ระบบอบรมและรับรองการใช้เครื่องวิทยุสื่อสาร
+              <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3] hidden 2xl:block">
+                กองตำรวจสื่อสาร สำนักงานตำรวจแห่งชาติ
               </div>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop Navigation (xl+ prevents any text wrapping on 1024px screens) */}
+          <nav className="hidden xl:flex items-center gap-1 min-w-0">
             <NavLink to="/" end className={navLinkClass}>
-              <Home className="w-4 h-4" /> หน้าแรก
+              <Home className="w-4 h-4 shrink-0" /> หน้าแรก
             </NavLink>
             <NavLink to="/courses" className={navLinkClass}>
-              <Radio className="w-4 h-4" /> หลักสูตรอบรม
+              <Radio className="w-4 h-4 shrink-0" /> หลักสูตรอบรม
             </NavLink>
             <NavLink to="/verify" className={navLinkClass}>
-              <FileSearch className="w-4 h-4" /> ตรวจสอบใบรับรอง
+              <FileSearch className="w-4 h-4 shrink-0" /> ตรวจสอบใบรับรอง
             </NavLink>
             <NavLink to="/knowledge" className={navLinkClass}>
-              <BookOpen className="w-4 h-4" /> คลังความรู้
+              <BookOpen className="w-4 h-4 shrink-0" /> คลังความรู้
             </NavLink>
             {user && (
               <NavLink to="/certificates" className={navLinkClass}>
-                <Award className="w-4 h-4" /> ใบรับรองของฉัน
+                <Award className="w-4 h-4 shrink-0" /> ใบรับรองของฉัน
               </NavLink>
             )}
             {user && (user.role === 'ADMIN' || user.role === 'OFFICER') && (
               <NavLink to="/admin" className={navLinkClass}>
-                <ShieldCheck className="w-4 h-4" /> เจ้าหน้าที่
+                <ShieldCheck className="w-4 h-4 shrink-0" /> เจ้าหน้าที่
               </NavLink>
             )}
           </nav>
 
-          {/* Auth Actions */}
-          <div className="hidden lg:flex items-center gap-2">
+          {/* Auth Actions & Theme Toggle */}
+          <div className="hidden xl:flex items-center gap-2 shrink-0">
+            <ThemeToggleButton className="!h-9 !w-9" />
             {user ? (
               <>
-                <div className="text-right mr-2">
-                  <div className="text-xs font-semibold text-slate-800">{user.fullName}</div>
-                  <div className="text-[11px] text-slate-500">
-                    {user.role === 'ADMIN' ? 'ผู้ดูแลระบบ (ADMIN)' : user.organization}
+                <Link
+                  to="/profile"
+                  className="inline-flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition max-w-[200px]"
+                  title={`${user.fullName} • แก้ไขโปรไฟล์และรูปประจำตัว`}
+                >
+                  <UserAvatar avatarUrl={user.avatarUrl} fullName={user.fullName} size="sm" />
+                  <div className="text-left min-w-0">
+                    <div className="text-xs font-semibold text-[#0B101E] dark:text-[#F1F4F9] truncate">
+                      {user.fullName}
+                    </div>
+                    <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3] truncate">
+                      {user.role === 'ADMIN' ? 'ผู้ดูแลระบบ (ADMIN)' : user.organization}
+                    </div>
                   </div>
-                </div>
+                </Link>
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 transition"
+                  title="ออกจากระบบ"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 text-[#0B101E] dark:text-[#F1F4F9] border border-[#D4D9E0] dark:border-[#2E3D70] hover:bg-slate-100 dark:hover:bg-white/5 transition"
                 >
-                  <LogOut className="w-4 h-4" /> ออกจากระบบ
+                  <LogOut className="w-4 h-4 shrink-0" />
+                  <span>ออกจากระบบ</span>
                 </button>
               </>
             ) : (
               <>
                 <Link
-                  to="/login"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-rtp-navy border border-slate-300 hover:bg-slate-50 transition"
+                  to="/register"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 text-[#0B101E] dark:text-[#F1F4F9] border border-[#D4D9E0] dark:border-[#2E3D70] hover:bg-slate-100 dark:hover:bg-white/5 transition"
                 >
-                  <LogIn className="w-4 h-4" /> เข้าสู่ระบบ
+                  <UserPlus className="w-4 h-4 shrink-0" /> สมัครสมาชิก
                 </Link>
                 <Link
-                  to="/register"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-rtp-maroon text-white hover:bg-rtp-maroonDark shadow-sm transition"
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 bg-[#0083FF] hover:bg-[#006FD6] text-white shadow-sm transition"
                 >
-                  <UserPlus className="w-4 h-4" /> สมัครสมาชิก
+                  <LogIn className="w-4 h-4 shrink-0" /> เข้าสู่ระบบ
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile Hamburger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
-            aria-label="เปิดเมนู"
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+          {/* Mobile / Tablet Controls */}
+          <div className="flex xl:hidden items-center gap-2 shrink-0">
+            <ThemeToggleButton className="!h-9 !w-9" />
+            {user && (
+              <Link to="/profile" title={user.fullName}>
+                <UserAvatar avatarUrl={user.avatarUrl} fullName={user.fullName} size="sm" />
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              className="p-2 rounded-xl text-[#5B6475] dark:text-[#A6B2D3] hover:bg-slate-100 dark:hover:bg-white/5"
+              aria-label="เปิดเมนู"
+            >
+              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+        <div className="xl:hidden border-t border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] px-4 py-4 space-y-2 shadow-lg">
           <div className="flex flex-col gap-1">
             <NavLink to="/" end onClick={() => setMobileOpen(false)} className={navLinkClass}>
               <Home className="w-4 h-4" /> หน้าแรก
@@ -165,16 +182,27 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-200">
+          <div className="pt-3 border-t border-[#D4D9E0] dark:border-[#2E3D70]">
             {user ? (
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-sm font-semibold text-slate-800">{user.fullName}</div>
-                  <div className="text-xs text-slate-500">{user.organization}</div>
-                </div>
+                <Link
+                  to="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5 min-w-0"
+                >
+                  <UserAvatar avatarUrl={user.avatarUrl} fullName={user.fullName} size="sm" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-[#0B101E] dark:text-[#F1F4F9] truncate">
+                      {user.fullName}
+                    </div>
+                    <div className="text-xs text-[#5B6475] dark:text-[#A6B2D3] truncate">
+                      {user.organization} • จัดการโปรไฟล์
+                    </div>
+                  </div>
+                </Link>
                 <button
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-700 bg-red-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50"
                 >
                   <LogOut className="w-4 h-4" /> ออก
                 </button>
@@ -182,18 +210,18 @@ export const Navbar: React.FC = () => {
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="text-center px-3 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700"
-                >
-                  เข้าสู่ระบบ
-                </Link>
-                <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="text-center px-3 py-2 rounded-lg text-sm font-semibold bg-rtp-maroon text-white"
+                  className="text-center px-3 py-2.5 rounded-xl text-sm font-medium border border-[#D4D9E0] dark:border-[#2E3D70] text-[#0B101E] dark:text-[#F1F4F9]"
                 >
                   สมัครสมาชิก
+                </Link>
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="text-center px-3 py-2.5 rounded-xl text-sm font-semibold bg-[#0083FF] text-white"
+                >
+                  เข้าสู่ระบบ
                 </Link>
               </div>
             )}

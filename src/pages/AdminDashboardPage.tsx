@@ -1614,6 +1614,24 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
                 placeholder="ค้นหาเลขที่ใบรับรอง / ชื่อ / หน่วยงาน..."
                 className="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-64"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  const qs = new URLSearchParams({
+                    ...(certStatus !== 'ALL' ? { status: certStatus } : {}),
+                    ...(certSearch.trim() ? { search: certSearch.trim() } : {}),
+                  });
+                  apiDownloadFile(
+                    `/admin/certificates/export?${qs.toString()}`,
+                    `mrtc-certificates-${new Date().toISOString().slice(0, 10)}.csv`,
+                  ).catch((err) =>
+                    flashError(err instanceof Error ? err.message : 'ส่งออกไฟล์ CSV ไม่สำเร็จ'),
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
+              >
+                <Download className="w-3.5 h-3.5" /> ส่งออก CSV (Excel)
+              </button>
             </div>
           </div>
 

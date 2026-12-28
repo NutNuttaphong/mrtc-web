@@ -4,13 +4,91 @@
 
 @layer base {
   body {
-    font-family: 'Prompt', 'Sarabun', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Sarabun', 'Prompt', ui-sans-serif, system-ui, sans-serif;
+    background-color: #f5f7f9;
+    color: #0b101e;
   }
+
+  .dark body {
+    background-color: #101736;
+    color: #f1f4f9;
+  }
+}
+
+/* Official MRTC v3 Brand Panel 40x40px Subtle Grid Overlay */
+.mrtc-brand-grid {
+  background-color: #131d42;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Official MRTC v3 Auth Canvas Ambient Radial Glows */
+.mrtc-auth-canvas {
+  background-color: #f5f7f9;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(0, 131, 255, 0.09), transparent 45%),
+    radial-gradient(circle at 50% 96%, rgba(8, 31, 75, 0.06), transparent 50%);
+}
+
+.dark .mrtc-auth-canvas {
+  background-color: #101736;
+  background-image:
+    radial-gradient(circle at 88% 12%, rgba(0, 131, 255, 0.16), transparent 45%),
+    radial-gradient(circle at 50% 96%, rgba(115, 27, 47, 0.24), transparent 52%);
+}
+
+/* Signature 4px Royal Thai Police Crimson Top Stripe */
+.mrtc-crimson-stripe {
+  background: linear-gradient(90deg, #731b2f 0%, #b03553 50%, #731b2f 100%);
+}
+
+/* Zero-specificity Dark Mode surface fallbacks for legacy portal/admin cards & inputs.
+   Explicit Tailwind `dark:*` utilities (specificity 0,2,0) always win over `:where(...)` (0,0,0).
+   Printable `.print-certificate-sheet` is strictly excluded to remain official A4 white. */
+:where(.dark main .bg-white:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  background-color: #162049;
+}
+:where(.dark main .bg-slate-50:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  background-color: #101736;
+}
+:where(.dark main .bg-slate-100:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  background-color: #1c2856;
+}
+:where(.dark main .border-slate-200:not(.print-certificate-sheet):not(.print-certificate-sheet *)),
+:where(.dark main .border-slate-100:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  border-color: #2e3d70;
+}
+:where(.dark main .border-slate-300:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  border-color: #35477f;
+}
+:where(.dark main .text-rtp-navy:not(.print-certificate-sheet):not(.print-certificate-sheet *)),
+:where(.dark main .text-slate-900:not(.print-certificate-sheet):not(.print-certificate-sheet *)),
+:where(.dark main .text-slate-800:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  color: #f1f4f9;
+}
+:where(.dark main .text-slate-700:not(.print-certificate-sheet):not(.print-certificate-sheet *)),
+:where(.dark main .text-slate-600:not(.print-certificate-sheet):not(.print-certificate-sheet *)),
+:where(.dark main .text-slate-500:not(.print-certificate-sheet):not(.print-certificate-sheet *)) {
+  color: #a6b2d3;
+}
+:where(.dark main input:not([type='checkbox']):not([type='radio'])),
+:where(.dark main select),
+:where(.dark main textarea) {
+  background-color: #101736;
+  color: #f1f4f9;
+  border-color: #35477f;
+}
+.print-certificate-sheet {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 @media print {
   body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
   .no-print {
     display: none !important;

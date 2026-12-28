@@ -8,31 +8,27 @@ export class ApiError extends Error {
   }
 }
 
-export function getStoredToken(): string | null {
-  return localStorage.getItem('mrtc_access_token');
-}
-
-export function setStoredToken(token: string | null): void {
-  if (token) {
-    localStorage.setItem('mrtc_access_token', token);
-  } else {
+/**
+ * Legacy token cleanup: authentication now relies on HttpOnly cookies (XSS-safe).
+ * Any leftover localStorage token from previous versions is purged automatically.
+ */
+export function clearLegacyStoredToken(): void {
+  try {
     localStorage.removeItem('mrtc_access_token');
+  } catch {
+    // Ignore storage errors
   }
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getStoredToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
   };
 
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
+    credentials: 'include',
     headers,
   });
 
@@ -58,15 +54,9 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 }
 
 export async function apiUploadFormData<T>(path: string, formData: FormData): Promise<T> {
-  const token = getStoredToken();
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers,
+    credentials: 'include',
     body: formData,
   });
 
@@ -95,13 +85,9 @@ export async function apiUploadFormData<T>(path: string, formData: FormData): Pr
 }
 
 export async function apiDownloadFile(path: string, fallbackFilename: string): Promise<void> {
-  const token = getStoredToken();
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(`${API_BASE}${path}`, { headers });
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: 'include',
+  });
   if (!response.ok) {
     throw new ApiError('ไม่สามารถดาวน์โหลดไฟล์ได้', response.status);
   }

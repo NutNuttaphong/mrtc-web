@@ -1,6 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthLayout } from './layouts/AuthLayout';
 import { PublicLayout } from './layouts/PublicLayout';
 import { AdminLayout } from './layouts/AdminLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -14,103 +16,153 @@ import { ExamPage } from './pages/ExamPage';
 import { CertificatesPage } from './pages/CertificatesPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 import { KnowledgeBasePage } from './pages/KnowledgeBasePage';
+import { ProfilePage } from './pages/ProfilePage';
 
 const AdminDashboardPage = lazy(() =>
   import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
 );
+const AdminUsersPage = lazy(() =>
+  import('./pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })),
+);
+const AdminRadiosPage = lazy(() =>
+  import('./pages/admin/AdminRadiosPage').then((m) => ({ default: m.AdminRadiosPage })),
+);
+const AdminKnowledgePage = lazy(() =>
+  import('./pages/admin/AdminKnowledgePage').then((m) => ({ default: m.AdminKnowledgePage })),
+);
 
 const AdminLoader: React.FC = () => (
-  <div className="py-16 text-center text-sm text-slate-500">กำลังโหลดหน้าจัดการระบบเจ้าหน้าที่...</div>
+  <div className="py-16 text-center text-sm text-[#5B6475] dark:text-[#A6B2D3]">
+    กำลังโหลดหน้าจัดการระบบเจ้าหน้าที่...
+  </div>
 );
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Public & Trainee Portal Layout */}
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Dedicated Split-Screen Auth Layout (matching mrtc.police.go.th/login) */}
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            </Route>
+
+            {/* Public & Trainee Portal Layout */}
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+              <Route
+                path="/courses/:courseId/exam"
+                element={
+                  <ProtectedRoute>
+                    <ExamPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/certificates"
+                element={
+                  <ProtectedRoute>
+                    <CertificatesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/verify" element={<VerifyCertificatePage />} />
+              <Route path="/knowledge" element={<KnowledgeBasePage />} />
+            </Route>
+
+            {/* Dedicated Officer / Admin Back-Office Console Layout (Lazy Loaded) */}
             <Route
-              path="/courses/:courseId/exam"
+              path="/admin"
               element={
-                <ProtectedRoute>
-                  <ExamPage />
+                <ProtectedRoute roles={['ADMIN', 'OFFICER']}>
+                  <AdminLayout />
                 </ProtectedRoute>
               }
-            />
-            <Route
-              path="/certificates"
-              element={
-                <ProtectedRoute>
-                  <CertificatesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/verify" element={<VerifyCertificatePage />} />
-            <Route path="/knowledge" element={<KnowledgeBasePage />} />
-          </Route>
+            >
+              <Route
+                index
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminDashboardPage section="OVERVIEW" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="courses"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminDashboardPage section="COURSES" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="certificates"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminDashboardPage section="CERTIFICATES" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="announcements"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminDashboardPage section="ANNOUNCEMENTS" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="questions"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminDashboardPage section="QUESTIONS" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="users"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminUsersPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="radios"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminRadiosPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="knowledge"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminKnowledgePage />
+                  </Suspense>
+                }
+              />
+            </Route>
 
-          {/* Dedicated Officer / Admin Back-Office Console Layout (Lazy Loaded) */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute roles={['ADMIN', 'OFFICER']}>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route
-              index
-              element={
-                <Suspense fallback={<AdminLoader />}>
-                  <AdminDashboardPage section="OVERVIEW" />
-                </Suspense>
-              }
-            />
-            <Route
-              path="courses"
-              element={
-                <Suspense fallback={<AdminLoader />}>
-                  <AdminDashboardPage section="COURSES" />
-                </Suspense>
-              }
-            />
-            <Route
-              path="certificates"
-              element={
-                <Suspense fallback={<AdminLoader />}>
-                  <AdminDashboardPage section="CERTIFICATES" />
-                </Suspense>
-              }
-            />
-            <Route
-              path="announcements"
-              element={
-                <Suspense fallback={<AdminLoader />}>
-                  <AdminDashboardPage section="ANNOUNCEMENTS" />
-                </Suspense>
-              }
-            />
-            <Route
-              path="questions"
-              element={
-                <Suspense fallback={<AdminLoader />}>
-                  <AdminDashboardPage section="QUESTIONS" />
-                </Suspense>
-              }
-            />
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

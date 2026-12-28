@@ -47,38 +47,38 @@ export const VerifyCertificatePage: React.FC = () => {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-rtp-maroon/10 text-rtp-maroon">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0]">
           <FileSearch className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-bold text-rtp-navy">
+        <h1 className="text-2xl font-bold text-[#131D42] dark:text-[#F1F4F9]">
           ตรวจสอบเอกสารรับรองการเข้าร่วมข่าย (MRTC Verify)
         </h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3]">
           ตรวจสอบความถูกต้องของใบรับรองการใช้เครื่องวิทยุสื่อสารสังเคราะห์ความถี่แบบเรียลไทม์โดยไม่ต้องเข้าสู่ระบบ
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row gap-3"
+        className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-5 shadow-sm flex flex-col sm:flex-row gap-3"
       >
         <input
           type="text"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="กรอกเลขที่ใบรับรอง เช่น MRTC-2569-100001 หรือ Verification Hash"
-          className="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rtp-maroon focus:outline-none"
+          className="flex-1 px-4 py-3 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-sm text-[#0B101E] dark:text-[#F1F4F9] focus:ring-2 focus:ring-[#0083FF]/30 focus:border-[#0083FF] focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-3 rounded-xl bg-rtp-maroon text-white font-semibold text-sm hover:bg-rtp-maroonDark transition shrink-0"
+          className="px-6 py-3 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm transition shrink-0 shadow-sm"
         >
           {loading ? 'กำลังตรวจสอบ...' : 'ตรวจสอบทันที'}
         </button>
       </form>
 
-      <div className="text-center text-xs text-slate-500">
+      <div className="text-center text-xs text-[#5B6475] dark:text-[#A6B2D3]">
         ทดลองตรวจสอบใบรับรองตัวอย่าง:{' '}
         <button
           type="button"
@@ -87,7 +87,7 @@ export const VerifyCertificatePage: React.FC = () => {
             setSearchParams({ code: 'MRTC-2569-100001' });
             runVerify('MRTC-2569-100001');
           }}
-          className="font-mono font-semibold text-rtp-maroon underline"
+          className="font-mono font-semibold text-[#0083FF] hover:underline"
         >
           MRTC-2569-100001
         </button>

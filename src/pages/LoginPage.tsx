@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { KeyRound, LogIn, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, ShieldCheck, Smartphone } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { AuthResponse } from '../types';
-import { PoliceEmblem } from '../components/PoliceEmblem';
 
 export const LoginPage: React.FC = () => {
   const { setSession } = useAuth();
@@ -14,6 +13,7 @@ export const LoginPage: React.FC = () => {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -56,106 +56,139 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-7 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="flex justify-center">
-            <PoliceEmblem className="w-14 h-14" />
-          </div>
-          <h1 className="text-xl font-bold text-rtp-navy">เข้าสู่ระบบ MRTC</h1>
-          <p className="text-xs text-slate-500">
-            ระบบอบรมและรับรองการใช้เครื่องวิทยุสื่อสาร สำนักงานตำรวจแห่งชาติ
+    <div className="w-full max-w-[30rem] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] bg-white dark:bg-[#162049] shadow-auth dark:shadow-authDark overflow-hidden">
+      {/* Signature 4px Royal Thai Police Crimson Top Bar */}
+      <div className="h-1 w-full mrtc-crimson-stripe" />
+
+      <div className="px-5 py-6 sm:p-8 space-y-6">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#0B101E] dark:text-[#F1F4F9]">
+            เข้าสู่ระบบ
+          </h2>
+          <p className="text-sm text-[#5B6475] dark:text-[#A6B2D3]">
+            กรอกชื่อผู้ใช้งานหรือเลขประจำตัวประชาชนเพื่อเข้าสู่ระบบอบรม MRTC
           </p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-xs text-[#DF3023] dark:text-red-300">
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              ชื่อผู้ใช้งาน / อีเมล / เลขบัตรประชาชน 13 หลัก
+          <div className="space-y-1.5">
+            <label
+              htmlFor="login-identifier"
+              className="block text-sm font-medium text-[#0B101E] dark:text-[#F1F4F9]"
+            >
+              ชื่อผู้ใช้งาน / เลขประจำตัวประชาชน <span className="text-[#DF3023]">*</span>
             </label>
             <input
+              id="login-identifier"
               type="text"
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="เช่น trainee01 หรือ admin_rtp"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rtp-maroon focus:outline-none"
+              placeholder="กรอก Username, อีเมล หรือเลขบัตรประชาชน 13 หลัก"
+              className="w-full h-10 px-3 rounded-md border border-[#D4D9E0] dark:border-[#35477F] bg-transparent text-sm text-[#0B101E] dark:text-[#F1F4F9] placeholder:text-[#5B6475]/70 dark:placeholder:text-[#A6B2D3]/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0083FF] focus:border-[#0083FF] transition"
             />
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="block text-xs font-semibold text-slate-700">รหัสผ่าน</label>
-              <Link to="/forgot-password" className="text-xs text-rtp-maroon hover:underline">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="login-password"
+                className="block text-sm font-medium text-[#0B101E] dark:text-[#F1F4F9]"
+              >
+                รหัสผ่าน <span className="text-[#DF3023]">*</span>
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-[#0083FF] hover:text-[#006FD6] hover:underline"
+              >
                 ลืมรหัสผ่าน?
               </Link>
             </div>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rtp-maroon focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="กรอกรหัสผ่าน"
+                className="w-full h-10 pl-3 pr-10 rounded-md border border-[#D4D9E0] dark:border-[#35477F] bg-transparent text-sm text-[#0B101E] dark:text-[#F1F4F9] placeholder:text-[#5B6475]/70 dark:placeholder:text-[#A6B2D3]/60 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0083FF] focus:border-[#0083FF] transition"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5B6475] dark:text-[#A6B2D3] hover:text-[#0B101E] dark:hover:text-white transition"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-rtp-maroon text-white font-semibold text-sm hover:bg-rtp-maroonDark transition flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full h-11 rounded-md bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
           >
-            <LogIn className="w-4 h-4" /> {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
+            <KeyRound className="w-4 h-4" />
+            {loading ? 'กำลังตรวจสอบ...' : 'เข้าสู่ระบบ'}
           </button>
         </form>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200" />
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-3 text-slate-400">หรือยืนยันตัวตนภาครัฐ</span>
-          </div>
+        {/* Hairline Divider */}
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[#D4D9E0] dark:border-[#2E3D70]" />
+          <span className="mx-3 text-xs text-[#5B6475] dark:text-[#A6B2D3]">หรือ</span>
+          <div className="flex-grow border-t border-[#D4D9E0] dark:border-[#2E3D70]" />
         </div>
 
+        {/* Official ThaiD Button (White Surface + #1E3A8A Text matching mrtc.police.go.th/login) */}
         <div className="space-y-2">
           <button
             type="button"
             disabled={loading}
             onClick={() => handleThaiDLogin('THAID-DEMO-001')}
-            className="w-full py-2.5 px-4 rounded-xl bg-rtp-navy text-white font-semibold text-sm hover:bg-rtp-navyLight transition flex items-center justify-center gap-2"
+            className="w-full min-h-[3rem] px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:hover:bg-[#EEF4FF] text-[#1E3A8A] border border-slate-300 hover:border-[#1E3A8A] dark:border-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2.5 disabled:opacity-60"
           >
-            <Smartphone className="w-4 h-4 text-rtp-goldLight" />
-            เข้าสู่ระบบด้วย ThaiD (Sandbox — ส.ต.ท. สมชาย)
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#1E3A8A] text-white shrink-0">
+              <Smartphone className="w-3.5 h-3.5" />
+            </span>
+            เข้าสู่ระบบด้วยแอปพลิเคชัน ThaiD
           </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => handleThaiDLogin('THAID-DEMO-002')}
-            className="w-full py-2 px-4 rounded-xl border border-rtp-navy/30 text-rtp-navy font-medium text-xs hover:bg-slate-50 transition flex items-center justify-center gap-2"
-          >
-            <ShieldCheck className="w-4 h-4 text-rtp-maroon" />
-            ThaiD Sandbox (ผู้สมัครใหม่ — นางสาว พิมพ์ชนก)
-          </button>
+
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => handleThaiDLogin('THAID-DEMO-002')}
+              className="w-full py-2 px-3 rounded-lg border border-dashed border-[#D4D9E0] dark:border-[#35477F] text-[#5B6475] dark:text-[#A6B2D3] hover:border-[#0083FF] hover:text-[#0083FF] text-xs font-medium transition flex items-center justify-center gap-1.5"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              ThaiD Sandbox (ผู้สมัครใหม่ — นางสาว พิมพ์ชนก)
+            </button>
+          )}
         </div>
 
+        {/* Dev Sandbox Quick Fill Credentials (DEV mode only) */}
         {import.meta.env.DEV && (
-          <div className="bg-slate-50 rounded-xl p-3.5 text-[11px] text-slate-600 space-y-2 border border-slate-200/80">
-            <div className="font-semibold flex items-center gap-1.5 text-slate-800">
-              <KeyRound className="w-3.5 h-3.5 text-rtp-maroon" /> บัญชีทดสอบระบบ (คลิกเพื่อกรอกอัตโนมัติ)
+          <div className="rounded-xl p-3 text-[11px] bg-[#F5F7F9] dark:bg-[#101736]/80 border border-[#D4D9E0] dark:border-[#2E3D70] text-[#5B6475] dark:text-[#A6B2D3] space-y-2">
+            <div className="font-semibold flex items-center gap-1.5 text-[#0B101E] dark:text-[#F1F4F9]">
+              <KeyRound className="w-3.5 h-3.5 text-[#0083FF]" /> บัญชีทดสอบระบบ (Dev Sandbox)
             </div>
             <div className="space-y-1.5 font-mono text-[11px]">
-              <div className="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-slate-200">
+              <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#162049] rounded-lg px-2.5 py-1.5 border border-[#D4D9E0] dark:border-[#2E3D70]">
                 <div className="truncate">
-                  <span className="font-sans font-semibold text-rtp-maroon">Admin:</span>{' '}
-                  <strong className="text-slate-900">admin_rtp</strong> /{' '}
-                  <strong className="text-slate-900">Admin@1234</strong>
+                  <span className="font-sans font-semibold text-[#731B2F] dark:text-[#E5C36A]">
+                    Admin:
+                  </span>{' '}
+                  <strong className="text-[#0B101E] dark:text-white">admin_rtp</strong> /{' '}
+                  <strong className="text-[#0B101E] dark:text-white">Admin@1234</strong>
                 </div>
                 <button
                   type="button"
@@ -163,16 +196,16 @@ export const LoginPage: React.FC = () => {
                     setIdentifier('admin_rtp');
                     setPassword('Admin@1234');
                   }}
-                  className="font-sans shrink-0 px-2 py-0.5 rounded bg-rtp-maroon text-white font-semibold hover:bg-rtp-maroonDark"
+                  className="font-sans shrink-0 px-2 py-0.5 rounded bg-[#731B2F] text-white font-semibold hover:bg-[#5A1323]"
                 >
                   กรอกอัตโนมัติ
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-slate-200">
+              <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#162049] rounded-lg px-2.5 py-1.5 border border-[#D4D9E0] dark:border-[#2E3D70]">
                 <div className="truncate">
-                  <span className="font-sans font-semibold text-rtp-navy">ผู้เข้าอบรม:</span>{' '}
-                  <strong className="text-slate-900">trainee01</strong> /{' '}
-                  <strong className="text-slate-900">Trainee@1234</strong>
+                  <span className="font-sans font-semibold text-[#0083FF]">ผู้เข้าอบรม:</span>{' '}
+                  <strong className="text-[#0B101E] dark:text-white">trainee01</strong> /{' '}
+                  <strong className="text-[#0B101E] dark:text-white">Trainee@1234</strong>
                 </div>
                 <button
                   type="button"
@@ -180,7 +213,7 @@ export const LoginPage: React.FC = () => {
                     setIdentifier('trainee01');
                     setPassword('Trainee@1234');
                   }}
-                  className="font-sans shrink-0 px-2 py-0.5 rounded bg-rtp-navy text-white font-semibold hover:bg-rtp-navyLight"
+                  className="font-sans shrink-0 px-2 py-0.5 rounded bg-[#0083FF] text-white font-semibold hover:bg-[#006FD6]"
                 >
                   กรอกอัตโนมัติ
                 </button>
@@ -189,10 +222,20 @@ export const LoginPage: React.FC = () => {
           </div>
         )}
 
-        <div className="text-center text-xs text-slate-600">
-          ยังไม่มีบัญชีผู้ใช้งาน?{' '}
-          <Link to="/register" className="font-semibold text-rtp-maroon hover:underline">
-            สมัครสมาชิก 6 ขั้นตอน
+        <div className="text-center text-sm text-[#5B6475] dark:text-[#A6B2D3]">
+          ยังไม่มีบัญชี?{' '}
+          <Link to="/register" className="font-semibold text-[#0083FF] hover:text-[#006FD6] hover:underline">
+            ลงทะเบียน
+          </Link>
+        </div>
+
+        {/* Bottom Return Home Link */}
+        <div className="pt-4 border-t border-[#D4D9E0] dark:border-[#2E3D70] text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B6475] dark:text-[#A6B2D3] hover:text-[#0083FF] dark:hover:text-[#0083FF] transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> กลับหน้าแรก
           </Link>
         </div>
       </div>

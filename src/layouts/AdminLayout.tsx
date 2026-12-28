@@ -2,24 +2,32 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Award,
+  BookOpen,
   ClipboardList,
   ExternalLink,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
+  Radio,
   ShieldCheck,
+  Users,
   Video,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PoliceEmblem } from '../components/PoliceEmblem';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { UserAvatar } from '../components/UserAvatar';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', end: true, label: 'ภาพรวม & Audit Log', icon: LayoutDashboard },
   { to: '/admin/courses', end: false, label: 'หลักสูตร & วิดีโอ MP4', icon: Video },
-  { to: '/admin/certificates', end: false, label: 'ทะเบียนใบรับรอง & PDF', icon: Award },
+  { to: '/admin/certificates', end: false, label: 'ทะเบียนใบรับรอง & CSV', icon: Award },
+  { to: '/admin/radios', end: false, label: 'ทะเบียนวิทยุ (กสทช.)', icon: Radio },
+  { to: '/admin/users', end: false, label: 'ผู้ใช้งานและสิทธิ์', icon: Users },
   { to: '/admin/announcements', end: false, label: 'ข่าวสารและประกาศ', icon: Megaphone },
+  { to: '/admin/knowledge', end: false, label: 'คลังความรู้และกฎหมาย', icon: BookOpen },
   { to: '/admin/questions', end: false, label: 'คลังข้อสอบปรนัย', icon: ClipboardList },
 ];
 
@@ -33,12 +41,24 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
     subtitle: 'เพิ่มบทเรียน อัปโหลดไฟล์วิดีโอ .mp4/.webm และตั้งเวลาบังคับรับชม',
   },
   '/admin/certificates': {
-    title: 'ทะเบียนเอกสารรับรองการเข้าร่วมข่าย (Certificates Registry)',
-    subtitle: 'ค้นหา ดาวน์โหลดไฟล์ PDF ทางการ เพิกถอน หรือคืนสิทธิ์ใบรับรอง',
+    title: 'ทะเบียนเอกสารรับรองการเข้าร่วมข่าย (Certificates Registry & CSV)',
+    subtitle: 'ค้นหา ดาวน์โหลดไฟล์ PDF/CSV ทางการ เพิกถอน หรือคืนสิทธิ์ใบรับรอง',
+  },
+  '/admin/radios': {
+    title: 'ตรวจสอบทะเบียนเครื่องวิทยุสื่อสาร กสทช. (Radio Equipment Registry)',
+    subtitle: 'พิจารณาอนุมัติหรือไม่อนุมัติคำขอลงทะเบียนเครื่องวิทยุสังเคราะห์ความถี่เข้าร่วมข่าย',
+  },
+  '/admin/users': {
+    title: 'จัดการผู้ใช้งานและสิทธิ์การเข้าถึง (Users & RBAC Management)',
+    subtitle: 'ค้นหาบัญชี ปรับบทบาท (TRAINEE / OFFICER / ADMIN) และระงับบัญชีที่ไม่เหมาะสม',
   },
   '/admin/announcements': {
     title: 'จัดการข่าวสารและประกาศ (Announcements)',
     subtitle: 'เผยแพร่ข่าวประชาสัมพันธ์ ตารางการสอบ และระเบียบกองตำรวจสื่อสาร',
+  },
+  '/admin/knowledge': {
+    title: 'จัดการคลังความรู้และกฎหมาย กสทช. (Knowledge Base)',
+    subtitle: 'เพิ่มหรือลบบทความคู่มือการใช้วิทยุสื่อสาร รหัส ว. และข้อกฎหมายที่เกี่ยวข้อง',
   },
   '/admin/questions': {
     title: 'จัดการคลังข้อสอบปรนัย (Question Bank)',
@@ -54,29 +74,32 @@ export const AdminLayout: React.FC = () => {
 
   const pageMeta = ROUTE_TITLES[location.pathname] || ROUTE_TITLES['/admin'];
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
   const sidebarLinkClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
       isActive
-        ? 'bg-rtp-maroon text-white shadow-sm border border-rtp-gold/40'
+        ? 'bg-[#0083FF] text-white shadow-sm'
         : 'text-slate-300 hover:bg-white/10 hover:text-white'
     }`;
 
   const renderSidebarContent = () => (
-    <div className="flex flex-col h-full bg-rtp-navy text-white">
+    <div className="flex flex-col h-full mrtc-brand-grid text-white">
+      <div className="h-1 w-full mrtc-crimson-stripe shrink-0" />
       {/* Brand Header */}
       <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-3">
         <Link to="/admin" className="flex items-center gap-3">
-          <PoliceEmblem className="w-10 h-10 shrink-0" />
+          <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1 flex items-center justify-center shrink-0">
+            <PoliceEmblem className="w-8 h-8" />
+          </div>
           <div className="leading-tight">
             <div className="font-bold text-base tracking-tight text-white">
-              MRTC <span className="text-rtp-goldLight">ADMIN</span>
+              MRTC <span className="text-[#66A3F0]">ADMIN</span>
             </div>
-            <div className="text-[11px] text-slate-400">กองตำรวจสื่อสาร ตร.</div>
+            <div className="text-[11px] text-[#A6B2D3]">กองตำรวจสื่อสาร ตร.</div>
           </div>
         </Link>
         <button
@@ -131,9 +154,9 @@ export const AdminLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-100 text-slate-900">
+    <div className="min-h-screen flex bg-[#F5F7F9] dark:bg-[#101736] text-[#0B101E] dark:text-[#F1F4F9] transition-colors">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-800 shadow-xl sticky top-0 h-screen">
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-[#2E3D70]/50 shadow-xl sticky top-0 h-screen">
         {renderSidebarContent()}
       </aside>
 
@@ -151,37 +174,47 @@ export const AdminLayout: React.FC = () => {
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Dedicated Admin Topbar */}
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 shadow-sm">
+        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-[#162049]/95 backdrop-blur border-b border-[#D4D9E0] dark:border-[#2E3D70] px-4 sm:px-6 flex items-center justify-between gap-4 shadow-sm transition-colors">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-[#5B6475] dark:text-[#A6B2D3] hover:bg-slate-100 dark:hover:bg-white/5"
               aria-label="เปิดเมนูเจ้าหน้าที่"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-rtp-maroon shrink-0 hidden sm:block" />
-                <h1 className="text-sm sm:text-base font-bold text-rtp-navy truncate">
+                <ShieldCheck className="w-4 h-4 text-[#0083FF] shrink-0 hidden sm:block" />
+                <h1 className="text-sm sm:text-base font-bold text-[#131D42] dark:text-[#F1F4F9] truncate">
                   {pageMeta.title}
                 </h1>
               </div>
-              <p className="text-[11px] text-slate-500 truncate hidden sm:block">
+              <p className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3] truncate hidden sm:block">
                 {pageMeta.subtitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="text-right hidden sm:block">
-              <div className="text-xs font-bold text-slate-800">{user?.fullName}</div>
-              <div className="text-[10px] font-semibold text-rtp-maroon">
-                {user?.role} • {user?.organization}
+            <ThemeToggleButton />
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2.5 px-2 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition"
+              title="จัดการโปรไฟล์และรูปประจำตัว"
+            >
+              <UserAvatar avatarUrl={user?.avatarUrl} fullName={user?.fullName} size="sm" />
+              <div className="text-left hidden sm:block">
+                <div className="text-xs font-bold text-[#0B101E] dark:text-[#F1F4F9]">
+                  {user?.fullName}
+                </div>
+                <div className="text-[10px] font-semibold text-[#731B2F] dark:text-[#66A3F0]">
+                  {user?.role} • {user?.organization}
+                </div>
               </div>
-            </div>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-rtp-maroon/10 text-rtp-maroon text-[11px] font-bold">
+            </Link>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0] text-[11px] font-bold">
               {user?.role}
             </span>
           </div>

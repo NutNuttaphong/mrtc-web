@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/images/rtp-emblem.png" />
     <title>MRTC | ระบบอบรมและรับรองการใช้เครื่องวิทยุสื่อสาร — สำนักงานตำรวจแห่งชาติ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,7 +12,16 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="bg-[#F5F7F9] text-[#0B101E] dark:bg-[#101736] dark:text-[#F1F4F9] antialiased transition-colors">
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('mrtc_theme_mode') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

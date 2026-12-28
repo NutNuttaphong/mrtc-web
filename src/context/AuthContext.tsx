@@ -1,13 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ApiError, apiFetch, getStoredToken, setStoredToken } from '../api/client';
+import { ApiError, apiFetch, clearLegacyStoredToken } from '../api/client';
 import { AuthResponse, UserProfile } from '../types';
 
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   setSession: (auth: AuthResponse) => void;
+  updateUserState: (profile: UserProfile) => void;
   refreshProfile: () => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -17,18 +18,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const refreshProfile = useCallback(async () => {
-    const token = getStoredToken();
-    if (!token) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
+    clearLegacyStoredToken();
     try {
       const profile = await apiFetch<UserProfile>('/auth/me');
       setUser(profile);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        setStoredToken(null);
         setUser(null);
       }
     } finally {
@@ -41,17 +36,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshProfile]);
 
   const setSession = useCallback((auth: AuthResponse) => {
-    setStoredToken(auth.accessToken);
+    clearLegacyStoredToken();
     setUser(auth.user);
   }, []);
 
-  const logout = useCallback(() => {
-    setStoredToken(null);
-    setUser(null);
+  const updateUserState = useCallback((profile: UserProfile) => {
+    setUser(profile);
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      await apiFetch('/auth/logout', { method: 'POST' });
+    } catch {
+      // Even if session already expired, still clear client state cleanly
+    } finally {
+      clearLegacyStoredToken();
+      setUser(null);
+    }
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, setSession, refreshProfile, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, setSession, updateUserState, refreshProfile, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
