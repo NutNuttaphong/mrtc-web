@@ -96,36 +96,59 @@ export const AdminUsersPage: React.FC = () => {
         </div>
       )}
 
-      {/* Search & Filter */}
-      <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-4 shadow-sm flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-[#5B6475] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setPage(1);
-              setSearch(e.target.value);
-            }}
-            placeholder="ค้นหาชื่อ, username, อีเมล หรือสังกัด..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs"
-          />
+      {/* Top Toolbar Card (Unified Back-Office Format) */}
+      <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-bold text-base text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#0083FF]" />
+              รายชื่อผู้ใช้งานและสิทธิ์การเข้าถึง ({data?.meta.total ?? 0} บัญชี)
+            </h2>
+            <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
+              ค้นหาบัญชีผู้เข้าอบรม ปรับบทบาท (TRAINEE / OFFICER / ADMIN) และระงับบัญชีที่ไม่เหมาะสม
+            </p>
+          </div>
         </div>
-        <select
-          value={roleFilter}
-          onChange={(e) => {
-            setPage(1);
-            setRoleFilter(e.target.value);
-          }}
-          className="px-3 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs"
-        >
-          <option value="ALL">ทุกบทบาท</option>
-          <option value="TRAINEE">ผู้เข้าอบรม (TRAINEE)</option>
-          <option value="OFFICER">เจ้าหน้าที่ (OFFICER)</option>
-          <option value="ADMIN">ผู้ดูแลระบบ (ADMIN)</option>
-        </select>
-        <div className="text-xs text-[#5B6475] dark:text-[#A6B2D3] flex items-center gap-1.5">
-          <Users className="w-4 h-4 text-[#0083FF]" /> ทั้งหมด {data?.meta.total ?? 0} บัญชี
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D4D9E0]/60 dark:border-[#2E3D70]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { key: 'ALL', label: 'ทุกบทบาท' },
+              { key: 'TRAINEE', label: 'ผู้เข้าอบรม (TRAINEE)' },
+              { key: 'OFFICER', label: 'เจ้าหน้าที่ (OFFICER)' },
+              { key: 'ADMIN', label: 'ผู้ดูแลระบบ (ADMIN)' },
+            ].map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                onClick={() => {
+                  setPage(1);
+                  setRoleFilter(r.key);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  roleFilter === r.key
+                    ? 'bg-[#131D42] text-white dark:bg-[#0083FF]'
+                    : 'bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3]'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#5B6475] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setPage(1);
+                setSearch(e.target.value);
+              }}
+              placeholder="ค้นหาชื่อ, username, อีเมล, สังกัด..."
+              className="pl-8 pr-3 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs w-64"
+            />
+          </div>
         </div>
       </div>
 

@@ -20,10 +20,13 @@ export const CertificateSheet: React.FC<{ certificate: CertificateRecord }> = ({
   const isRevoked = certificate.status === 'REVOKED';
 
   return (
-    <div className="print-certificate-sheet relative bg-white border-4 border-double border-rtp-gold rounded-xl shadow-xl p-6 sm:p-10 max-w-4xl mx-auto overflow-hidden">
-      {/* Watermark */}
-      <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.04]">
-        <PoliceEmblem className="w-96 h-96" />
+    <div className="print-certificate-sheet [print-color-adjust:exact] [-webkit-print-color-adjust:exact] relative bg-white border-4 border-double border-rtp-gold rounded-xl shadow-xl p-6 sm:p-10 max-w-4xl mx-auto overflow-hidden">
+      {/* Official Royal Thai Police Emblem Watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 flex items-center justify-center pt-10"
+      >
+        <PoliceEmblem className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] opacity-[0.14] drop-shadow-none" />
       </div>
 
       {isRevoked && (
@@ -68,25 +71,25 @@ export const CertificateSheet: React.FC<{ certificate: CertificateRecord }> = ({
           <p className="text-sm text-slate-700 max-w-2xl mx-auto pt-2 leading-relaxed">
             ได้ผ่านการอบรมและทดสอบวัดความรู้ความเข้าใจตามมาตรฐานของสำนักงานตำรวจแห่งชาติ ในหลักสูตร
           </p>
-          <div className="text-base sm:text-lg font-semibold text-rtp-maroon bg-red-50/70 border border-red-100 rounded-lg py-2.5 px-4 max-w-2xl mx-auto">
+          <div className="text-base sm:text-lg font-semibold text-rtp-maroon bg-red-50/60 border border-red-100 rounded-lg py-2.5 px-4 max-w-2xl mx-auto">
             {certificate.course?.title ||
               'หลักสูตรการใช้เครื่องวิทยุคมนาคมแบบสังเคราะห์ความถี่ (Synthesizer ประเภท 2)'}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto pt-4 text-xs">
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50/75 border border-slate-200/90 rounded-lg p-3">
               <div className="text-slate-500">คะแนนสอบวัดผล</div>
               <div className="text-base font-bold text-emerald-700 mt-0.5">
                 {certificate.scorePercent}% (ผ่านเกณฑ์)
               </div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50/75 border border-slate-200/90 rounded-lg p-3">
               <div className="text-slate-500">วันที่ออกใบรับรอง</div>
               <div className="text-sm font-semibold text-slate-800 mt-0.5">
                 {formatThaiDate(certificate.issuedAt)}
               </div>
             </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+            <div className="bg-slate-50/75 border border-slate-200/90 rounded-lg p-3">
               <div className="text-slate-500">วันหมดอายุ</div>
               <div className="text-sm font-semibold text-slate-800 mt-0.5">
                 {formatThaiDate(certificate.expiresAt)}

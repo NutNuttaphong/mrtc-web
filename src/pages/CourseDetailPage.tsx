@@ -17,6 +17,7 @@ import { apiFetch } from '../api/client';
 import { CourseDetail } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { VideoLessonPlayer } from '../components/VideoLessonPlayer';
+import { PoliceEmblem } from '../components/PoliceEmblem';
 
 export const CourseDetailPage: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -113,12 +114,16 @@ export const CourseDetailPage: React.FC = () => {
       {/* Course Header */}
       <div className="bg-rtp-navy text-white rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          {course.thumbnailUrl && (
+          {course.thumbnailUrl ? (
             <img
               src={course.thumbnailUrl}
               alt={course.title}
               className="w-full sm:w-36 h-24 object-cover rounded-xl border border-rtp-goldLight/40 shrink-0 shadow"
             />
+          ) : (
+            <div className="h-20 w-20 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-lg">
+              <PoliceEmblem className="w-14 h-14 -translate-x-[4%] -translate-y-[6%] drop-shadow-lg" />
+            </div>
           )}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">

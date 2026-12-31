@@ -4,13 +4,11 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
   FileSearch,
   Megaphone,
   Radio,
   ShieldCheck,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { Announcement, PortalStats } from '../types';
@@ -312,22 +310,6 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
             </Link>
-
-            {import.meta.env.DEV && (
-              <div className="p-4 rounded-2xl mrtc-brand-grid border border-[#2E3D70] text-white space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#66A3F0]">
-                  <Users className="w-4 h-4" /> บัญชีทดสอบระบบ (Demo Sandbox)
-                </div>
-                <div className="text-xs text-slate-200 space-y-1 font-mono">
-                  <div>ผู้เข้าอบรม: trainee01 / Trainee@1234</div>
-                  <div>เจ้าหน้าที่: admin_rtp / Admin@1234</div>
-                  <div>เลขใบรับรองตัวอย่าง: MRTC-2569-100001</div>
-                </div>
-                <div className="pt-1 flex items-center gap-1.5 text-[11px] text-emerald-300">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> รองรับ ThaiD Sandbox & Dev OTP
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>

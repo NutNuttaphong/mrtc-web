@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Award,
   CheckCircle2,
@@ -6,10 +7,12 @@ import {
   ChevronRight,
   ClipboardList,
   Download,
+  FolderOpen,
   Image as ImageIcon,
   Megaphone,
   Pencil,
   Plus,
+  Search,
   ShieldAlert,
   Trash2,
   Upload,
@@ -19,6 +22,14 @@ import {
 } from 'lucide-react';
 import { apiDownloadFile, apiFetch, apiUploadFormData } from '../api/client';
 import { Announcement, CertificateRecord } from '../types';
+import { PoliceEmblem } from '../components/PoliceEmblem';
+import { CourseExamSetModal } from '../components/CourseExamSetModal';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  SYNTHESIZER_TYPE_2: 'Synthesizer ประเภท 2',
+  EMERGENCY_NET: 'วินัยสื่อสารและภาวะฉุกเฉิน',
+  VOLUNTEER_NET: 'อาสาสมัคร / เครือข่ายร่วมข่าย',
+};
 
 interface PaginationMeta {
   total: number;
@@ -88,12 +99,14 @@ interface AdminCourse {
   isPublished: boolean;
   thumbnailUrl?: string | null;
   lessons: AdminLesson[];
+  activeQuestionCount?: number;
   _count: { questions: number; certificates: number };
 }
 
 export type AdminSection = 'OVERVIEW' | 'COURSES' | 'CERTIFICATES' | 'ANNOUNCEMENTS' | 'QUESTIONS';
 
 export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ section }) => {
+  const navigate = useNavigate();
   const tab = section;
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [courses, setCourses] = useState<AdminCourse[]>([]);
@@ -115,10 +128,10 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
   const [qCourseFilter, setQCourseFilter] = useState('ALL');
   const [qPage, setQPage] = useState(1);
 
-  const [uploadingLessonId, setUploadingLessonId] = useState<string | null>(null);
-  const [uploadingImageId, setUploadingImageId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [courseFilter, setCourseFilter] = useState('ALL');
   const [lessonSearch, setLessonSearch] = useState('');
+  const [examSetCourseId, setExamSetCourseId] = useState<string | null>(null);
   const [addLessonModalOpen, setAddLessonModalOpen] = useState(false);
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [videoSourceMode, setVideoSourceMode] = useState<'UPLOAD' | 'URL' | 'LECTURE'>('UPLOAD');
@@ -366,42 +379,6 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
     tempVideo.src = objectUrl;
   };
 
-  const openAddLessonModal = () => {
-    setEditingLessonId(null);
-    setSelectedVideoFile(null);
-    setSelectedThumbFile(null);
-    setModalError('');
-    setVideoSourceMode('UPLOAD');
-    setLessonForm({
-      courseId: courseFilter !== 'ALL' ? courseFilter : courses[0]?.id || '',
-      title: '',
-      summary: '',
-      content: '',
-      videoUrl: '',
-      videoDurationSec: 15,
-    });
-    setAddLessonModalOpen(true);
-  };
-
-  const openEditLessonModal = (lesson: AdminLesson) => {
-    setEditingLessonId(lesson.id);
-    setSelectedVideoFile(null);
-    setSelectedThumbFile(null);
-    setModalError('');
-    const isLecture = !lesson.videoUrl || lesson.videoUrl.startsWith('mrtc-lecture://');
-    const isUploaded = Boolean(lesson.videoUrl?.startsWith('/uploads/'));
-    setVideoSourceMode(isUploaded ? 'UPLOAD' : isLecture ? 'LECTURE' : 'URL');
-    setLessonForm({
-      courseId: lesson.courseId,
-      title: lesson.title,
-      summary: lesson.summary,
-      content: lesson.content,
-      videoUrl: isLecture ? '' : lesson.videoUrl || '',
-      videoDurationSec: lesson.videoDurationSec || 15,
-    });
-    setAddLessonModalOpen(true);
-  };
-
   const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalError('');
@@ -503,21 +480,6 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
     }
   };
 
-  const handleUploadVideoFile = async (lessonId: string, file: File) => {
-    setUploadingLessonId(lessonId);
-    try {
-      const formData = new FormData();
-      formData.append('video', file);
-      await apiUploadFormData(`/admin/lessons/${lessonId}/upload-video`, formData);
-      await loadCore();
-      flash(`อัปโหลดไฟล์วิดีโอ "${file.name}" ให้บทเรียนเรียบร้อยแล้ว`);
-    } catch (err) {
-      flashError(err instanceof Error ? err.message : 'อัปโหลดวิดีโอไม่สำเร็จ');
-    } finally {
-      setUploadingLessonId(null);
-    }
-  };
-
   const openAddCourseModal = () => {
     setEditingCourseId(null);
     setCourseModalError('');
@@ -533,25 +495,6 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
       examQuestionCount: 10,
       examDurationMin: 30,
       isPublished: true,
-    });
-    setCourseModalOpen(true);
-  };
-
-  const openEditCourseModal = (course: AdminCourse) => {
-    setEditingCourseId(course.id);
-    setCourseModalError('');
-    setSelectedCourseCoverFile(null);
-    setCourseForm({
-      code: course.code,
-      title: course.title,
-      subtitle: course.subtitle,
-      description: course.description || '',
-      category: course.category || 'SYNTHESIZER_TYPE_2',
-      durationMinutes: course.durationMinutes || 60,
-      passingScore: course.passingScore || 80,
-      examQuestionCount: course.examQuestionCount || 10,
-      examDurationMin: course.examDurationMin || 30,
-      isPublished: course.isPublished ?? true,
     });
     setCourseModalOpen(true);
   };
@@ -612,11 +555,11 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
       setEditingCourseId(null);
       setSelectedCourseCoverFile(null);
       await loadCore();
-      flash(
-        editingCourseId
-          ? 'อัปเดตข้อมูลหลักสูตรอบรมเรียบร้อยแล้ว'
-          : `เพิ่มหลักสูตรอบรมใหม่ (${courseForm.code.toUpperCase()}) เรียบร้อยแล้ว`,
-      );
+      if (!editingCourseId && targetCourseId) {
+        navigate(`/admin/courses/${targetCourseId}/edit`);
+        return;
+      }
+      flash('อัปเดตข้อมูลหลักสูตรอบรมเรียบร้อยแล้ว');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'บันทึกหลักสูตรไม่สำเร็จ';
       setCourseModalError(msg);
@@ -638,64 +581,6 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
       flash(`ลบหลักสูตร ${course.code} เรียบร้อยแล้ว`);
     } catch (err) {
       flashError(err instanceof Error ? err.message : 'ลบหลักสูตรไม่สำเร็จ');
-    }
-  };
-
-  const handleUploadCourseThumbnail = async (courseId: string, file: File) => {
-    setUploadingImageId(courseId);
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      await apiUploadFormData(`/admin/courses/${courseId}/upload-thumbnail`, formData);
-      await loadCore();
-      flash(`อัปโหลดรูปปกหลักสูตร "${file.name}" เรียบร้อยแล้ว`);
-    } catch (err) {
-      flashError(err instanceof Error ? err.message : 'อัปโหลดรูปปกหลักสูตรไม่สำเร็จ');
-    } finally {
-      setUploadingImageId(null);
-    }
-  };
-
-  const handleUploadLessonThumbnail = async (lessonId: string, file: File) => {
-    setUploadingImageId(lessonId);
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      await apiUploadFormData(`/admin/lessons/${lessonId}/upload-thumbnail`, formData);
-      await loadCore();
-      flash(`อัปโหลดรูปประกอบบทเรียน "${file.name}" เรียบร้อยแล้ว`);
-    } catch (err) {
-      flashError(err instanceof Error ? err.message : 'อัปโหลดรูปประกอบบทเรียนไม่สำเร็จ');
-    } finally {
-      setUploadingImageId(null);
-    }
-  };
-
-  const handleUpdateLessonDuration = async (lesson: AdminLesson, newSeconds: number) => {
-    if (!Number.isFinite(newSeconds) || newSeconds < 5) {
-      flashError('กรุณากรอกเวลาบังคับรับชมอย่างน้อย 5 วินาที');
-      return;
-    }
-    try {
-      await apiFetch(`/admin/lessons/${lesson.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ videoDurationSec: Math.round(newSeconds) }),
-      });
-      await loadCore();
-      flash(`อัปเดตความยาววิดีโอเป็น ${Math.round(newSeconds)} วินาทีแล้ว`);
-    } catch (err) {
-      flashError(err instanceof Error ? err.message : 'อัปเดตเวลาวิดีโอไม่สำเร็จ');
-    }
-  };
-
-  const handleDeleteLesson = async (lessonId: string) => {
-    if (!window.confirm('ยืนยันการลบบทเรียนวิดีโอนี้ถาวร?')) return;
-    try {
-      await apiFetch(`/admin/lessons/${lessonId}`, { method: 'DELETE' });
-      await loadCore();
-      flash('ลบบทเรียนออกจากหลักสูตรแล้ว');
-    } catch (err) {
-      flashError(err instanceof Error ? err.message : 'ลบบทเรียนไม่สำเร็จ');
     }
   };
 
@@ -788,344 +673,243 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
 
       {/* TAB: COURSES & VIDEO UPLOAD (TABLE LIST) */}
       {tab === 'COURSES' && (() => {
-        const allLessonRows = courses.flatMap((course) =>
-          course.lessons.map((lesson) => ({
-            courseId: course.id,
-            courseCode: course.code,
-            courseTitle: course.title,
-            questionCount: course._count.questions,
-            lesson,
-          })),
-        );
+        const categoriesInUse = Array.from(new Set(courses.map((c) => c.category)));
+        const q = lessonSearch.trim().toLowerCase();
 
-        const filteredRows = allLessonRows.filter((row) => {
-          if (courseFilter !== 'ALL' && row.courseId !== courseFilter) return false;
-          if (!lessonSearch.trim()) return true;
-          const q = lessonSearch.trim().toLowerCase();
-          return (
-            row.lesson.title.toLowerCase().includes(q) ||
-            row.lesson.summary.toLowerCase().includes(q) ||
-            row.courseCode.toLowerCase().includes(q) ||
-            (row.lesson.videoUrl || '').toLowerCase().includes(q)
+        const visibleCourses = courses.filter((course) => {
+          if (categoryFilter !== 'ALL' && course.category !== categoryFilter) return false;
+          if (courseFilter !== 'ALL' && course.id !== courseFilter) return false;
+          if (!q) return true;
+          const matchesCourse =
+            course.code.toLowerCase().includes(q) ||
+            course.title.toLowerCase().includes(q) ||
+            course.subtitle.toLowerCase().includes(q);
+          const matchesLesson = course.lessons.some(
+            (l) =>
+              l.title.toLowerCase().includes(q) ||
+              l.summary.toLowerCase().includes(q) ||
+              (l.videoUrl || '').toLowerCase().includes(q),
           );
+          return matchesCourse || matchesLesson;
         });
 
+        const totalLessonsCount = visibleCourses.reduce((sum, c) => sum + c.lessons.length, 0);
+
         return (
-          <div className="space-y-6">
-            {/* Courses Management & Cover Images Strip */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="space-y-5">
+            {/* Top Category Filter & Course Actions Bar */}
+            <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-5 shadow-sm space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-bold text-sm text-rtp-navy flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-rtp-maroon" />
-                    หลักสูตรอบรมทั้งหมด ({courses.length} หลักสูตร) และรูปปกหลักสูตร
+                  <h2 className="font-bold text-base text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+                    <FolderOpen className="w-5 h-5 text-[#0083FF]" />
+                    จัดการหลักสูตรแยกตามหมวดหมู่ ({visibleCourses.length} หลักสูตร • {totalLessonsCount} วิดีโอบทเรียน)
                   </h2>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    สร้าง/แก้ไขหลักสูตร และอัปโหลดรูปปกหลักสูตร (.jpg, .png, .webp สูงสุด 5 MB) ที่แสดงให้ผู้เข้าอบรมเห็นก่อนกดเข้าเรียน
+                  <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
+                    1 หลักสูตรสามารถเพิ่มสื่อวิดีโอได้หลายบทเรียน และเลือกชุดข้อสอบประจำหลักสูตรได้ทันทีในแต่ละหมวดหมู่
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={openAddCourseModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rtp-navy text-white text-xs font-semibold hover:bg-rtp-navyLight shadow-sm transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-xs font-semibold shadow-sm transition"
                 >
                   <Plus className="w-4 h-4" /> เพิ่มหลักสูตรอบรมใหม่
                 </button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {courses.map((course) => (
-                  <div
-                    key={course.id}
-                    className="flex items-center gap-4 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70"
+
+              {/* Category Tabs + Search */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D4D9E0]/60 dark:border-[#2E3D70]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryFilter('ALL');
+                      setCourseFilter('ALL');
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                      categoryFilter === 'ALL'
+                        ? 'bg-[#131D42] text-white dark:bg-[#0083FF]'
+                        : 'bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3] hover:text-[#131D42]'
+                    }`}
                   >
-                    <div className="w-28 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-rtp-navy to-rtp-maroon flex items-center justify-center shrink-0 border border-slate-200">
-                      {course.thumbnailUrl ? (
-                        <img
-                          src={course.thumbnailUrl}
-                          alt={course.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <ImageIcon className="w-6 h-6 text-rtp-goldLight/80" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rtp-maroon/10 text-rtp-maroon">
-                          {course.code}
-                        </span>
-                        {!course.isPublished && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                            Draft (ยังไม่เผยแพร่)
-                          </span>
-                        )}
-                        <span className="text-[10px] text-slate-500">
-                          {course.lessons.length} บทเรียน • เกณฑ์ผ่าน {course.passingScore}%
-                        </span>
-                      </div>
-                      <div className="font-semibold text-xs text-slate-900 truncate mt-1" title={course.title}>
-                        {course.title}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-rtp-maroon text-[11px] font-semibold text-slate-700 cursor-pointer">
-                          <ImageIcon className="w-3.5 h-3.5 text-rtp-maroon" />
-                          {uploadingImageId === course.id
-                            ? 'กำลังอัปโหลด...'
-                            : course.thumbnailUrl
-                              ? 'เปลี่ยนรูปปก'
-                              : 'เพิ่มรูปปก'}
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            className="hidden"
-                            disabled={uploadingImageId === course.id}
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) handleUploadCourseThumbnail(course.id, file);
-                              e.target.value = '';
-                            }}
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => openEditCourseModal(course)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-rtp-navy text-[11px] font-medium text-slate-700"
-                        >
-                          <Pencil className="w-3 h-3" /> แก้ไข
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCourse(course)}
-                          className="inline-flex items-center p-1 text-red-600 hover:bg-red-50 rounded-lg"
-                          title="ลบหลักสูตร"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-            {/* Table Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-bold text-base text-rtp-navy flex items-center gap-2">
-                  <Video className="w-4 h-4 text-rtp-maroon" />
-                  รายการหลักสูตรและสื่อวิดีโออบรม ({filteredRows.length} / {allLessonRows.length} บทเรียน)
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  จัดการบทเรียน อัปโหลดไฟล์วิดีโอ .mp4 / .webm และกำหนดเวลาบังคับรับชมรายบท
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <select
-                  value={courseFilter}
-                  onChange={(e) => setCourseFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                >
-                  <option value="ALL">ทุกหลักสูตร ({courses.length})</option>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} ({c.lessons.length} บท)
-                    </option>
+                    ทุกหมวดหมู่ ({courses.length})
+                  </button>
+                  {categoriesInUse.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setCategoryFilter(cat);
+                        setCourseFilter('ALL');
+                      }}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                        categoryFilter === cat
+                          ? 'bg-[#131D42] text-white dark:bg-[#0083FF]'
+                          : 'bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3] hover:text-[#131D42]'
+                      }`}
+                    >
+                      {CATEGORY_LABELS[cat] || cat} ({courses.filter((c) => c.category === cat).length})
+                    </button>
                   ))}
-                </select>
-                <input
-                  type="text"
-                  value={lessonSearch}
-                  onChange={(e) => setLessonSearch(e.target.value)}
-                  placeholder="ค้นหาชื่อบทเรียน / รหัสหลักสูตร / วิดีโอ..."
-                  className="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-60"
-                />
-                <button
-                  type="button"
-                  onClick={openAddLessonModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rtp-maroon text-white text-xs font-semibold hover:bg-rtp-maroonDark shadow-sm transition"
-                >
-                  <Plus className="w-4 h-4" /> เพิ่มบทเรียนวิดีโอใหม่
-                </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={courseFilter}
+                    onChange={(e) => setCourseFilter(e.target.value)}
+                    className="px-3 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs"
+                  >
+                    <option value="ALL">แสดงทุกหลักสูตร</option>
+                    {courses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} ({c.lessons.length} วิดีโอ)
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={lessonSearch}
+                    onChange={(e) => setLessonSearch(e.target.value)}
+                    placeholder="ค้นหาหลักสูตร / ชื่อวิดีโอบทเรียน..."
+                    className="px-3.5 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs w-60"
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Clean 4-Column Table List */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full min-w-[780px] table-fixed text-xs text-left">
-                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <tr>
-                    <th className="py-3 px-4 w-[48%] font-semibold">บทเรียน / หลักสูตร</th>
-                    <th className="py-3 px-3 w-[22%] font-semibold">สื่อวิดีโอ</th>
-                    <th className="py-3 px-3 w-[12%] font-semibold text-center">เกณฑ์รับชม</th>
-                    <th className="py-3 px-4 w-[18%] font-semibold text-right">การจัดการ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {filteredRows.length === 0 ? (
+            {/* Clean Course Table List — click Edit to open dedicated /admin/courses/:courseId/edit page */}
+            <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[820px] text-xs text-left">
+                  <thead className="bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3] border-b border-[#D4D9E0] dark:border-[#2E3D70]">
                     <tr>
-                      <td colSpan={4} className="py-12 text-center text-slate-500">
-                        ไม่พบบทเรียนวิดีโอที่ตรงกับเงื่อนไขการค้นหา
-                      </td>
+                      <th className="py-3 px-4 font-semibold w-[44%]">หลักสูตร / หมวดหมู่</th>
+                      <th className="py-3 px-3 font-semibold text-center w-[13%]">วิดีโอบทเรียน</th>
+                      <th className="py-3 px-3 font-semibold w-[19%]">ชุดข้อสอบ & เกณฑ์</th>
+                      <th className="py-3 px-3 font-semibold text-center w-[10%]">สถานะ</th>
+                      <th className="py-3 px-4 font-semibold text-right w-[14%]">การจัดการ</th>
                     </tr>
-                  ) : (
-                    filteredRows.map(({ courseCode, courseTitle, lesson }) => {
-                      const isUploadedMp4 = Boolean(lesson.videoUrl?.match(/\.(mp4|webm|ogg)(\?.*)?$/i));
-                      const isYouTube = Boolean(lesson.videoUrl?.match(/(youtube\.com|youtu\.be)/i));
-                      const shortVideoSource = lesson.videoUrl
-                        ? lesson.videoUrl.replace(/^\/uploads\/videos\//, '')
-                        : '-';
+                  </thead>
+                  <tbody className="divide-y divide-[#D4D9E0]/70 dark:divide-[#2E3D70]">
+                    {visibleCourses.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-[#5B6475] dark:text-[#A6B2D3]">
+                          ไม่พบหลักสูตรที่ตรงกับเงื่อนไขการค้นหา
+                        </td>
+                      </tr>
+                    ) : (
+                      visibleCourses.map((course) => {
+                        const activeQs = course.activeQuestionCount ?? course._count.questions;
 
-                      return (
-                        <tr key={lesson.id} className="hover:bg-slate-50/80 transition">
-                          {/* Col 1: Thumbnail + Course Badge + Chapter + Title + Summary */}
-                          <td className="py-3.5 px-4 align-middle">
-                            <div className="flex items-center gap-3.5 min-w-0">
-                              <label
-                                className="relative w-20 h-12 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer group"
-                                title="คลิกเพื่ออัปโหลด/เปลี่ยนรูปประกอบบทเรียน"
+                        return (
+                          <tr
+                            key={course.id}
+                            className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition"
+                          >
+                            <td className="py-3.5 px-4 align-middle">
+                              <Link
+                                to={`/admin/courses/${course.id}/edit`}
+                                className="flex items-center gap-3 min-w-0 group"
                               >
-                                {lesson.thumbnailUrl ? (
-                                  <img
-                                    src={lesson.thumbnailUrl}
-                                    alt={lesson.title}
-                                    className="w-full h-full object-cover group-hover:opacity-80 transition"
-                                  />
-                                ) : (
-                                  <ImageIcon className="w-5 h-5 text-slate-400 group-hover:text-rtp-maroon transition" />
-                                )}
-                                <input
-                                  type="file"
-                                  accept="image/jpeg,image/png,image/webp"
-                                  className="hidden"
-                                  disabled={uploadingImageId === lesson.id}
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) handleUploadLessonThumbnail(lesson.id, file);
-                                    e.target.value = '';
-                                  }}
-                                />
-                              </label>
+                                <div className="w-16 h-10 rounded-lg overflow-hidden mrtc-brand-grid flex items-center justify-center shrink-0 border border-[#D4D9E0]/60 dark:border-[#2E3D70]">
+                                  {course.thumbnailUrl ? (
+                                    <img
+                                      src={course.thumbnailUrl}
+                                      alt={course.title}
+                                      className="w-full h-full object-cover group-hover:scale-105 transition"
+                                    />
+                                  ) : (
+                                    <PoliceEmblem className="w-7 h-7" />
+                                  )}
+                                </div>
 
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span
-                                    className="inline-block px-2 py-0.5 rounded-md bg-rtp-maroon/10 text-rtp-maroon font-bold text-[10px]"
-                                    title={courseTitle}
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="px-2 py-0.5 rounded bg-[#731B2F] text-white text-[10px] font-bold">
+                                      {course.code}
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0] text-[10px] font-semibold">
+                                      {CATEGORY_LABELS[course.category] || course.category}
+                                    </span>
+                                  </div>
+                                  <div
+                                    className="font-bold text-[13px] text-[#131D42] dark:text-[#F1F4F9] group-hover:text-[#0083FF] mt-1 truncate transition"
+                                    title={course.title}
                                   >
-                                    {courseCode}
-                                  </span>
-                                  <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-rtp-navy font-semibold text-[10px]">
-                                    บทที่ {lesson.sortOrder}
-                                  </span>
+                                    {course.title}
+                                  </div>
                                 </div>
-                                <div
-                                  className="font-semibold text-[13px] text-slate-900 truncate"
-                                  title={lesson.title}
-                                >
-                                  {lesson.title}
-                                </div>
-                                <div
-                                  className="text-[11px] text-slate-500 truncate"
-                                  title={lesson.summary}
-                                >
-                                  {lesson.summary}
-                                </div>
+                              </Link>
+                            </td>
+
+                            <td className="py-3.5 px-3 align-middle text-center">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#214B9E]/10 dark:bg-[#66A3F0]/15 text-[#214B9E] dark:text-[#66A3F0] font-semibold whitespace-nowrap">
+                                <Video className="w-3.5 h-3.5" />
+                                {course.lessons.length} บทเรียน
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-3 align-middle">
+                              <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                เปิดใช้ {activeQs}/{course._count.questions} ข้อ
                               </div>
-                            </div>
-                          </td>
+                              <div className="text-[11px] text-[#5B6475] dark:text-[#A6B2D3]">
+                                สุ่มสอบ {course.examQuestionCount} ข้อ • เกณฑ์ {course.passingScore}%
+                              </div>
+                            </td>
 
-                          {/* Col 2: Video Source Badge + Truncated Source */}
-                          <td className="py-3.5 px-3 align-middle">
-                            <span
-                              className={`inline-block px-2.5 py-0.5 rounded-full font-semibold text-[11px] ${
-                                isUploadedMp4
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : isYouTube
-                                    ? 'bg-red-100 text-red-700'
-                                    : 'bg-blue-100 text-blue-800'
-                              }`}
-                            >
-                              {isUploadedMp4
-                                ? 'MP4 / WebM'
-                                : isYouTube
-                                  ? 'YouTube'
-                                  : 'MRTC HD Lecture'}
-                            </span>
-                            <div
-                              className="font-mono text-[11px] text-slate-500 mt-1 truncate"
-                              title={lesson.videoUrl || '-'}
-                            >
-                              {shortVideoSource}
-                            </div>
-                          </td>
+                            <td className="py-3.5 px-3 align-middle text-center">
+                              {course.isPublished ? (
+                                <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold text-[11px]">
+                                  เผยแพร่
+                                </span>
+                              ) : (
+                                <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-semibold text-[11px]">
+                                  ฉบับร่าง
+                                </span>
+                              )}
+                            </td>
 
-                          {/* Col 3: Watch Duration */}
-                          <td className="py-3.5 px-3 align-middle text-center">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const input = window.prompt(
-                                  'กำหนดเวลาบังคับรับชมวิดีโอ (วินาที):',
-                                  String(lesson.videoDurationSec),
-                                );
-                                if (input) handleUpdateLessonDuration(lesson, Number(input));
-                              }}
-                              className="inline-block px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700 whitespace-nowrap transition"
-                              title="คลิกเพื่อปรับเวลาบังคับรับชม"
-                            >
-                              {lesson.videoDurationSec} วิ
-                            </button>
-                          </td>
-
-                          {/* Col 4: Compact Action Buttons */}
-                          <td className="py-3.5 px-4 align-middle text-right">
-                            <div className="inline-flex items-center justify-end gap-1.5">
-                              <label
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rtp-navy text-white text-[11px] font-semibold hover:bg-rtp-navyLight cursor-pointer transition whitespace-nowrap"
-                                title="อัปโหลดไฟล์วิดีโอ .mp4 / .webm"
-                              >
-                                <Upload className="w-3.5 h-3.5" />
-                                <span>{uploadingLessonId === lesson.id ? '...' : 'MP4'}</span>
-                                <input
-                                  type="file"
-                                  accept="video/mp4,video/webm,video/ogg"
-                                  className="hidden"
-                                  disabled={uploadingLessonId === lesson.id}
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) handleUploadVideoFile(lesson.id, file);
-                                    e.target.value = '';
-                                  }}
-                                />
-                              </label>
-                              <button
-                                type="button"
-                                onClick={() => openEditLessonModal(lesson)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-medium text-slate-700 hover:border-rtp-maroon hover:text-rtp-maroon transition whitespace-nowrap"
-                                title="แก้ไขบทเรียน / วิดีโอ / รูปปก"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                                <span>แก้ไข</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteLesson(lesson.id)}
-                                className="inline-flex items-center p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition"
-                                title="ลบบทเรียน"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                            <td className="py-3.5 px-4 align-middle text-right">
+                              <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                <Link
+                                  to={`/admin/courses/${course.id}/edit`}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white text-xs font-semibold shadow-sm transition"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" /> แก้ไข
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCourse(course)}
+                                  className="inline-flex items-center p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-xl transition"
+                                  title="ลบหลักสูตร"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            {/* Per-Course Exam Question Set Selector Modal */}
+            {examSetCourseId && (
+              <CourseExamSetModal
+                courseId={examSetCourseId}
+                onClose={() => setExamSetCourseId(null)}
+                onSaved={(msg) => {
+                  flash(msg);
+                  loadCore();
+                  loadQuestions().catch(() => null);
+                }}
+              />
+            )}
 
             {/* Create / Edit Course Modal */}
             {courseModalOpen && (
@@ -1578,42 +1362,25 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
                 </form>
               </div>
             )}
-            </div>
           </div>
         );
       })()}
 
-      {/* TAB: CERTIFICATES (DB PAGINATED) */}
+      {/* TAB: CERTIFICATES (DB PAGINATED — Unified Table List Format) */}
       {tab === 'CERTIFICATES' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-bold text-base text-rtp-navy">
-              ทะเบียนเอกสารรับรองการเข้าร่วมข่าย ({certMeta.total} รายการ)
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <select
-                value={certStatus}
-                onChange={(e) => {
-                  setCertStatus(e.target.value);
-                  setCertPage(1);
-                }}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-              >
-                <option value="ALL">ทุกสถานะ</option>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="REVOKED">REVOKED</option>
-                <option value="EXPIRED">EXPIRED</option>
-              </select>
-              <input
-                type="text"
-                value={certSearch}
-                onChange={(e) => {
-                  setCertSearch(e.target.value);
-                  setCertPage(1);
-                }}
-                placeholder="ค้นหาเลขที่ใบรับรอง / ชื่อ / หน่วยงาน..."
-                className="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-64"
-              />
+        <div className="space-y-5">
+          {/* Top Toolbar Card */}
+          <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] p-5 shadow-sm space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-base text-[#131D42] dark:text-[#F1F4F9] flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#0083FF]" />
+                  ทะเบียนเอกสารรับรองการเข้าร่วมข่าย ({certMeta.total} รายการ)
+                </h2>
+                <p className="text-xs text-[#5B6475] dark:text-[#A6B2D3] mt-0.5">
+                  ค้นหา ตรวจสอบสถานะ ดาวน์โหลดไฟล์ PDF/CSV ทางการ เพิกถอน หรือคืนสิทธิ์ใบรับรอง
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -1628,112 +1395,179 @@ export const AdminDashboardPage: React.FC<{ section: AdminSection }> = ({ sectio
                     flashError(err instanceof Error ? err.message : 'ส่งออกไฟล์ CSV ไม่สำเร็จ'),
                   );
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition"
               >
-                <Download className="w-3.5 h-3.5" /> ส่งออก CSV (Excel)
+                <Download className="w-4 h-4" /> ส่งออก CSV (Excel)
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D4D9E0]/60 dark:border-[#2E3D70]">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { key: 'ALL', label: 'ทุกสถานะ' },
+                  { key: 'ACTIVE', label: 'ใช้งานได้ (ACTIVE)' },
+                  { key: 'REVOKED', label: 'เพิกถอนแล้ว (REVOKED)' },
+                  { key: 'EXPIRED', label: 'หมดอายุ (EXPIRED)' },
+                ].map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => {
+                      setCertStatus(s.key);
+                      setCertPage(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                      certStatus === s.key
+                        ? 'bg-[#131D42] text-white dark:bg-[#0083FF]'
+                        : 'bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3]'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#5B6475] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={certSearch}
+                  onChange={(e) => {
+                    setCertSearch(e.target.value);
+                    setCertPage(1);
+                  }}
+                  placeholder="ค้นหาเลขที่ใบรับรอง / ชื่อ / หน่วยงาน..."
+                  className="pl-8 pr-3 py-2 rounded-xl border border-[#D4D9E0] dark:border-[#35477F] bg-white dark:bg-[#101736] text-xs w-64"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="py-3 px-3">เลขที่ใบรับรอง</th>
-                  <th className="py-3 px-3">ผู้ถือใบรับรอง</th>
-                  <th className="py-3 px-3">หน่วยงาน</th>
-                  <th className="py-3 px-3">คะแนน</th>
-                  <th className="py-3 px-3">สถานะ</th>
-                  <th className="py-3 px-3 text-right">การจัดการ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {certs.length === 0 ? (
+          {/* Certificates Table List Card */}
+          <div className="bg-white dark:bg-[#162049] rounded-2xl border border-[#D4D9E0] dark:border-[#2E3D70] shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[820px] text-xs text-left">
+                <thead className="bg-[#F5F7F9] dark:bg-[#101736] text-[#5B6475] dark:text-[#A6B2D3] border-b border-[#D4D9E0] dark:border-[#2E3D70]">
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-slate-500">
-                      ไม่พบใบรับรองที่ตรงกับเงื่อนไขการค้นหา
-                    </td>
+                    <th className="py-3 px-4 w-14 text-center font-semibold">ลำดับ</th>
+                    <th className="py-3 px-4 w-[20%] font-semibold">เลขที่ใบรับรอง</th>
+                    <th className="py-3 px-4 w-[22%] font-semibold">ผู้ถือใบรับรอง</th>
+                    <th className="py-3 px-3 font-semibold">สังกัด / หน่วยงาน</th>
+                    <th className="py-3 px-3 w-20 text-center font-semibold">คะแนน</th>
+                    <th className="py-3 px-3 w-28 text-center font-semibold">สถานะ</th>
+                    <th className="py-3 px-4 w-44 text-right font-semibold">การจัดการ</th>
                   </tr>
-                ) : (
-                  certs.map((c) => (
-                    <tr key={c.id}>
-                      <td className="py-3 px-3 font-mono font-bold text-rtp-maroon">{c.certificateNo}</td>
-                      <td className="py-3 px-3 font-medium text-slate-900">{c.holderFullName}</td>
-                      <td className="py-3 px-3 text-slate-600">{c.holderOrganization}</td>
-                      <td className="py-3 px-3 font-semibold">{c.scorePercent}%</td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold ${
-                            c.status === 'ACTIVE'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : c.status === 'EXPIRED'
-                                ? 'bg-amber-100 text-amber-800'
-                                : 'bg-red-100 text-red-700'
-                          }`}
-                        >
-                          {c.status === 'ACTIVE' ? (
-                            <CheckCircle2 className="w-3 h-3" />
-                          ) : (
-                            <ShieldAlert className="w-3 h-3" />
-                          )}
-                          {c.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            apiDownloadFile(`/certificates/${c.id}/pdf`, `${c.certificateNo}.pdf`).catch(
-                              (err) =>
-                                flashError(
-                                  err instanceof Error ? err.message : 'ดาวน์โหลด PDF ไม่สำเร็จ',
-                                ),
-                            )
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium text-xs"
-                        >
-                          <Download className="w-3.5 h-3.5" /> PDF
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleCertStatus(c)}
-                          className={`px-3 py-1.5 rounded-lg font-semibold text-xs ${
-                            c.status === 'ACTIVE'
-                              ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                              : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          }`}
-                        >
-                          {c.status === 'ACTIVE' ? 'เพิกถอน' : 'คืนสิทธิ์'}
-                        </button>
+                </thead>
+                <tbody className="divide-y divide-[#D4D9E0]/70 dark:divide-[#2E3D70]">
+                  {certs.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-[#5B6475] dark:text-[#A6B2D3]">
+                        ไม่พบใบรับรองที่ตรงกับเงื่อนไขการค้นหา
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  ) : (
+                    certs.map((c, idx) => (
+                      <tr
+                        key={c.id}
+                        className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition"
+                      >
+                        <td className="py-3.5 px-4 text-center font-bold text-[#131D42] dark:text-[#F1F4F9] align-middle">
+                          {(certMeta.page - 1) * certMeta.limit + idx + 1}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono font-bold text-[#731B2F] dark:text-[#66A3F0] align-middle whitespace-nowrap">
+                          {c.certificateNo}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold text-[#131D42] dark:text-[#F1F4F9] align-middle">
+                          {c.holderFullName}
+                        </td>
+                        <td className="py-3.5 px-3 text-[#5B6475] dark:text-[#A6B2D3] align-middle">
+                          {c.holderOrganization}
+                        </td>
+                        <td className="py-3.5 px-3 text-center font-bold text-[#131D42] dark:text-[#F1F4F9] align-middle">
+                          {c.scorePercent}%
+                        </td>
+                        <td className="py-3.5 px-3 text-center align-middle">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-semibold text-[11px] whitespace-nowrap ${
+                              c.status === 'ACTIVE'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : c.status === 'EXPIRED'
+                                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                  : 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300'
+                            }`}
+                          >
+                            {c.status === 'ACTIVE' ? (
+                              <CheckCircle2 className="w-3 h-3" />
+                            ) : (
+                              <ShieldAlert className="w-3 h-3" />
+                            )}
+                            {c.status === 'ACTIVE'
+                              ? 'ใช้งานได้'
+                              : c.status === 'EXPIRED'
+                                ? 'หมดอายุ'
+                                : 'เพิกถอนแล้ว'}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right align-middle">
+                          <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                apiDownloadFile(
+                                  `/certificates/${c.id}/pdf`,
+                                  `${c.certificateNo}.pdf`,
+                                ).catch((err) =>
+                                  flashError(
+                                    err instanceof Error ? err.message : 'ดาวน์โหลด PDF ไม่สำเร็จ',
+                                  ),
+                                )
+                              }
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0083FF] hover:bg-[#006FD6] text-white font-semibold text-xs shadow-sm transition"
+                            >
+                              <Download className="w-3.5 h-3.5" /> PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCertStatus(c)}
+                              className={`px-3 py-1.5 rounded-xl font-semibold text-xs transition ${
+                                c.status === 'ACTIVE'
+                                  ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 hover:bg-red-100'
+                                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                              }`}
+                            >
+                              {c.status === 'ACTIVE' ? 'เพิกถอน' : 'คืนสิทธิ์'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-600">
-            <span>
-              หน้า {certMeta.page} / {certMeta.totalPages} (ทั้งหมด {certMeta.total} รายการ)
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={certMeta.page <= 1}
-                onClick={() => setCertPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" /> ก่อนหน้า
-              </button>
-              <button
-                type="button"
-                disabled={certMeta.page >= certMeta.totalPages}
-                onClick={() => setCertPage((p) => p + 1)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40"
-              >
-                ถัดไป <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="px-4 py-3 border-t border-[#D4D9E0] dark:border-[#2E3D70] flex items-center justify-between text-xs text-[#5B6475] dark:text-[#A6B2D3]">
+              <span>
+                หน้า {certMeta.page} / {certMeta.totalPages} (ทั้งหมด {certMeta.total} รายการ)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={certMeta.page <= 1}
+                  onClick={() => setCertPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] disabled:opacity-40"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" /> ก่อนหน้า
+                </button>
+                <button
+                  type="button"
+                  disabled={certMeta.page >= certMeta.totalPages}
+                  onClick={() => setCertPage((p) => p + 1)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D4D9E0] dark:border-[#2E3D70] disabled:opacity-40"
+                >
+                  ถัดไป <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>

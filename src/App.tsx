@@ -30,6 +30,22 @@ const AdminRadiosPage = lazy(() =>
 const AdminKnowledgePage = lazy(() =>
   import('./pages/admin/AdminKnowledgePage').then((m) => ({ default: m.AdminKnowledgePage })),
 );
+const AdminCourseEditPage = lazy(() =>
+  import('./pages/admin/AdminCourseEditPage').then((m) => ({ default: m.AdminCourseEditPage })),
+);
+const AdminQuestionSetsPage = lazy(() =>
+  import('./pages/admin/AdminQuestionSetsPage').then((m) => ({ default: m.AdminQuestionSetsPage })),
+);
+const AdminQuestionSetEditPage = lazy(() =>
+  import('./pages/admin/AdminQuestionSetEditPage').then((m) => ({
+    default: m.AdminQuestionSetEditPage,
+  })),
+);
+const AdminAnnouncementsPage = lazy(() =>
+  import('./pages/admin/AdminAnnouncementsPage').then((m) => ({
+    default: m.AdminAnnouncementsPage,
+  })),
+);
 
 const AdminLoader: React.FC = () => (
   <div className="py-16 text-center text-sm text-[#5B6475] dark:text-[#A6B2D3]">
@@ -54,7 +70,14 @@ export const App: React.FC = () => {
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/courses" element={<CoursesPage />} />
-              <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+              <Route
+                path="/courses/:courseId"
+                element={
+                  <ProtectedRoute>
+                    <CourseDetailPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/courses/:courseId/exam"
                 element={
@@ -109,6 +132,14 @@ export const App: React.FC = () => {
                 }
               />
               <Route
+                path="courses/:courseId/edit"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminCourseEditPage />
+                  </Suspense>
+                }
+              />
+              <Route
                 path="certificates"
                 element={
                   <Suspense fallback={<AdminLoader />}>
@@ -120,7 +151,7 @@ export const App: React.FC = () => {
                 path="announcements"
                 element={
                   <Suspense fallback={<AdminLoader />}>
-                    <AdminDashboardPage section="ANNOUNCEMENTS" />
+                    <AdminAnnouncementsPage />
                   </Suspense>
                 }
               />
@@ -128,7 +159,15 @@ export const App: React.FC = () => {
                 path="questions"
                 element={
                   <Suspense fallback={<AdminLoader />}>
-                    <AdminDashboardPage section="QUESTIONS" />
+                    <AdminQuestionSetsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="questions/sets/:courseId"
+                element={
+                  <Suspense fallback={<AdminLoader />}>
+                    <AdminQuestionSetEditPage />
                   </Suspense>
                 }
               />

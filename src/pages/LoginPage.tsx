@@ -9,7 +9,8 @@ export const LoginPage: React.FC = () => {
   const { setSession } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from || '/courses';
+  const redirectedFrom = (location.state as { from?: string } | null)?.from;
+  const from = redirectedFrom || '/courses';
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -69,6 +70,12 @@ export const LoginPage: React.FC = () => {
             กรอกชื่อผู้ใช้งานหรือเลขประจำตัวประชาชนเพื่อเข้าสู่ระบบอบรม MRTC
           </p>
         </div>
+
+        {redirectedFrom && !error && (
+          <div className="p-3 rounded-lg bg-[#0083FF]/10 dark:bg-[#0083FF]/15 border border-[#0083FF]/30 text-xs text-[#131D42] dark:text-[#CFE5FF]">
+            กรุณาเข้าสู่ระบบก่อนเข้าศึกษาบทเรียน ทำแบบทดสอบ หรือดูเอกสารรับรองของคุณ
+          </div>
+        )}
 
         {error && (
           <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-xs text-[#DF3023] dark:text-red-300">

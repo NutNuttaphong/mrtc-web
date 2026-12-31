@@ -72,7 +72,19 @@ export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const pageMeta = ROUTE_TITLES[location.pathname] || ROUTE_TITLES['/admin'];
+  const pageMeta =
+    ROUTE_TITLES[location.pathname] ||
+    (location.pathname.startsWith('/admin/courses/')
+      ? {
+          title: 'แก้ไขหลักสูตร สื่อวิดีโอ และชุดข้อสอบ (Course Editor)',
+          subtitle: 'จัดการรายละเอียดหลักสูตร รูปปก สื่อวิดีโอบทเรียนทั้งหมด และเลือกชุดข้อสอบประจำหลักสูตร',
+        }
+      : location.pathname.startsWith('/admin/questions/sets/')
+        ? {
+            title: 'จัดการข้อสอบภายในชุด (Question Set Editor)',
+            subtitle: 'เพิ่ม ตรวจสอบ และบริหารข้อสอบปรนัย 4 ตัวเลือก ก. ข. ค. ง. ภายในชุดข้อสอบที่เลือก',
+          }
+        : ROUTE_TITLES['/admin']);
 
   const handleLogout = async () => {
     await logout();

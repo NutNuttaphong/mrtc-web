@@ -30,7 +30,7 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+    `inline-flex items-center gap-1.5 px-2.5 2xl:px-3 py-2 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
       isActive
         ? 'bg-[#214B9E]/10 text-[#214B9E] dark:bg-[#66A3F0]/15 dark:text-[#66A3F0] font-semibold'
         : 'text-[#5B6475] dark:text-[#A6B2D3] hover:bg-slate-100 dark:hover:bg-white/5 hover:text-[#0B101E] dark:hover:text-[#F1F4F9]'
@@ -42,8 +42,8 @@ export const Navbar: React.FC = () => {
       <div className="h-[3px] w-full mrtc-crimson-stripe" />
 
       {/* Main Nav */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-3">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <div className="w-9 h-9 rounded-xl bg-[#131D42] p-1 flex items-center justify-center shadow-sm ring-1 ring-[#731B2F]/30 shrink-0">
               <PoliceEmblem className="w-7 h-7" />
@@ -61,8 +61,8 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation (xl+ prevents any text wrapping on 1024px screens) */}
-          <nav className="hidden xl:flex items-center gap-1 min-w-0">
+          {/* Desktop Navigation (flex-1 + overflow containment guarantees zero overlap with right actions) */}
+          <nav className="hidden xl:flex flex-1 items-center justify-center gap-0.5 2xl:gap-1 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <NavLink to="/" end className={navLinkClass}>
               <Home className="w-4 h-4 shrink-0" /> หน้าแรก
             </NavLink>
@@ -88,13 +88,13 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Auth Actions & Theme Toggle */}
-          <div className="hidden xl:flex items-center gap-2 shrink-0">
-            <ThemeToggleButton className="!h-9 !w-9" />
+          <div className="hidden xl:flex items-center gap-2 shrink-0 pl-3 border-l border-[#D4D9E0]/80 dark:border-[#2E3D70]/80">
+            <ThemeToggleButton className="!h-9 !w-9 shrink-0" />
             {user ? (
               <>
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition max-w-[200px]"
+                  className="inline-flex items-center gap-2 px-2 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition max-w-[168px] 2xl:max-w-[210px]"
                   title={`${user.fullName} • แก้ไขโปรไฟล์และรูปประจำตัว`}
                 >
                   <UserAvatar avatarUrl={user.avatarUrl} fullName={user.fullName} size="sm" />
