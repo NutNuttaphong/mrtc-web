@@ -11,6 +11,7 @@ export const LoginPage: React.FC = () => {
   const location = useLocation();
   const redirectedFrom = (location.state as { from?: string } | null)?.from;
   const from = redirectedFrom || '/courses';
+  const showDemoSandbox = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS !== 'false';
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -169,7 +170,7 @@ export const LoginPage: React.FC = () => {
             เข้าสู่ระบบด้วยแอปพลิเคชัน ThaiD
           </button>
 
-          {import.meta.env.DEV && (
+          {showDemoSandbox && (
             <button
               type="button"
               disabled={loading}
@@ -182,11 +183,11 @@ export const LoginPage: React.FC = () => {
           )}
         </div>
 
-        {/* Dev Sandbox Quick Fill Credentials (DEV mode only) */}
-        {import.meta.env.DEV && (
+        {/* Demo Sandbox Quick Fill Credentials (can be hidden via VITE_SHOW_DEMO_ACCOUNTS=false) */}
+        {showDemoSandbox && (
           <div className="rounded-xl p-3 text-[11px] bg-[#F5F7F9] dark:bg-[#101736]/80 border border-[#D4D9E0] dark:border-[#2E3D70] text-[#5B6475] dark:text-[#A6B2D3] space-y-2">
             <div className="font-semibold flex items-center gap-1.5 text-[#0B101E] dark:text-[#F1F4F9]">
-              <KeyRound className="w-3.5 h-3.5 text-[#0083FF]" /> บัญชีทดสอบระบบ (Dev Sandbox)
+              <KeyRound className="w-3.5 h-3.5 text-[#0083FF]" /> บัญชีทดสอบระบบ (Demo Sandbox)
             </div>
             <div className="space-y-1.5 font-mono text-[11px]">
               <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#162049] rounded-lg px-2.5 py-1.5 border border-[#D4D9E0] dark:border-[#2E3D70]">
