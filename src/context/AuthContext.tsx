@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ApiError, apiFetch, clearLegacyStoredToken } from '../api/client';
+import { apiFetch, clearLegacyStoredToken } from '../api/client';
 import { AuthResponse, UserProfile } from '../types';
 
 interface AuthContextValue {
@@ -20,12 +20,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshProfile = useCallback(async () => {
     clearLegacyStoredToken();
     try {
-      const profile = await apiFetch<UserProfile>('/auth/me');
-      setUser(profile);
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        setUser(null);
-      }
+      const session = await apiFetch<{ authenticated: boolean; user: UserProfile | null }>(
+        '/auth/session',
+      );
+      setUser(session.authenticated ? session.user : null);
+    } catch {
+      setUser(null);
     } finally {
       setLoading(false);
     }
